@@ -1,3 +1,8 @@
+## 0.16.0 - 2026-11-30
+
+### Features
+- add new components + fixes
+
 ## 0.15.1 - 2026-11-27
 
 ### Bug Fixes
