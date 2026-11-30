@@ -1,3 +1,5 @@
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+
 import { type Key } from 'react-aria-components';
 
 import { type IComboboxOption, type TComboboxValue } from './types';
@@ -32,3 +34,23 @@ export const isInteractiveTarget = (target: EventTarget | null) => {
 
 /** Normalize RAC value to a key list for tag remove / clear. */
 export const toKeyList = (value: unknown): Key[] => (Array.isArray(value) ? value : []);
+
+/** Fresh copy so one option prefix can render in the list, the value, and the tag measure row. */
+export const duplicateNode = (node: ReactNode): ReactNode => {
+    if (Array.isArray(node)) {
+        return node.map(child => duplicateNode(child));
+    }
+
+    if (!isValidElement(node)) {
+        return node;
+    }
+
+    const element = node as ReactElement<{ children?: ReactNode }>;
+    const { children } = element.props;
+
+    if (children == null) {
+        return cloneElement(element);
+    }
+
+    return cloneElement(element, undefined, duplicateNode(children));
+};

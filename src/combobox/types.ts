@@ -1,3 +1,5 @@
+import { type ReactNode } from 'react';
+
 export type TComboboxSize = 'sm' | 'md' | 'lg';
 
 export type TComboboxVariant = 'primary';
@@ -11,4 +13,6 @@ export interface IComboboxOption {
     label: string;
     /** Disabled option. */
     disabled?: boolean;
+    /** Leading visual in the list, the closed value, and multi tags. */
+    prefix?: ReactNode;
 }

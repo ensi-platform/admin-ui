@@ -7,6 +7,22 @@ import styles from './styles.module.css';
 const isActivationTarget = (target: EventTarget | null) =>
     target instanceof Element && Boolean(target.closest('button, a, [role="button"]'));
 
+/** True when the addon opted out of opening or focusing the field. */
+export const isCapturePointerTarget = (target: EventTarget | null) =>
+    target instanceof Element && Boolean(target.closest('[data-capture-pointer]'));
+
+/** Addon content. A label leaves `capturePointer` off so the field still opens. */
+export const Addon = ({
+    children,
+    capturePointer = false,
+}: {
+    children: ReactNode;
+    /** Keep the click on the addon. */
+    capturePointer?: boolean;
+}) => <span data-capture-pointer={capturePointer || undefined}>{children}</span>;
+
+Addon.displayName = 'Addon';
+
 /** Slot beside a text control. A click focuses the control unless it hits a button or link. */
 export const ControlAddon = ({
     children,
@@ -22,9 +38,10 @@ export const ControlAddon = ({
 }) => (
     <span
         className={cn(styles.addon, align === 'start' && styles.start)}
+        data-slot="addon"
         data-disabled={disabled || undefined}
         onPointerDown={event => {
-            if (disabled || isActivationTarget(event.target)) return;
+            if (disabled || isActivationTarget(event.target) || isCapturePointerTarget(event.target)) return;
 
             event.preventDefault();
             onFocusControl();

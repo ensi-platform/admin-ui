@@ -1,13 +1,13 @@
 import { type SVGProps } from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AdminUiProvider } from '@/provider';
 import { axe } from '@/test/axe';
 
-import { ContextMenu } from '../index';
+import { ContextMenu, RowMenu, useRowMenu } from '../index';
 
 import itemStyles from '../components/Item/styles.module.css';
 import styles from '../styles.module.css';
@@ -391,5 +391,80 @@ describe('ContextMenu', () => {
         );
 
         expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('does not show a tooltip when Item has no hint', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <ContextMenu open x={0} y={0} onClose={() => undefined}>
+                <ContextMenu.Item>Pin</ContextMenu.Item>
+            </ContextMenu>
+        );
+
+        await user.tab();
+
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
+    it('shows the item hint on focus', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <ContextMenu open x={0} y={0} onClose={() => undefined}>
+                <ContextMenu.Item hint="Keeps the column">Pin</ContextMenu.Item>
+            </ContextMenu>
+        );
+
+        await user.tab();
+
+        await waitFor(() => {
+            expect(screen.getByRole('tooltip')).toHaveTextContent('Keeps the column');
+        });
+    });
+
+    it('shows the item hint when the item is disabled', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <ContextMenu open x={0} y={0} onClose={() => undefined}>
+                <ContextMenu.Item disabled hint="Already pinned">
+                    Pin
+                </ContextMenu.Item>
+            </ContextMenu>
+        );
+
+        await user.tab();
+
+        await waitFor(() => {
+            expect(screen.getByRole('tooltip')).toHaveTextContent('Already pinned');
+        });
+        expect(screen.getByRole('menuitem', { name: 'Pin' })).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('opens RowMenu at the click point', () => {
+        const Probe = () => {
+            const menu = useRowMenu<{ id: string }>();
+
+            return (
+                <>
+                    <button type="button" onClick={event => menu.openAt(event, { id: 'row-1' })}>
+                        Open
+                    </button>
+                    <span>{menu.row?.id}</span>
+                    <RowMenu menu={menu}>
+                        <ContextMenu.Item>Pin</ContextMenu.Item>
+                    </RowMenu>
+                </>
+            );
+        };
+
+        render(<Probe />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Open' }), { clientX: 12, clientY: 30 });
+
+        expect(screen.getByText('row-1')).toBeInTheDocument();
+        expect(screen.getByRole('menu')).toHaveStyle({ top: '30px', left: '12px' });
+        expect(screen.getByRole('menuitem', { name: 'Pin' })).toBeInTheDocument();
     });
 });

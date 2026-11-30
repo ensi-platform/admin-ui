@@ -235,6 +235,46 @@ describe('MultiSelect', () => {
         expect(within(listbox).getByRole('option', { name: 'vip' })).toBeInTheDocument();
     });
 
+    it('closes the list on a click outside into a non-focusable area and keeps the tags', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+
+        render(
+            <>
+                <MultiSelect aria-label="Метки" options={OPTIONS} defaultValue={['vip']} onChange={onChange} />
+                <p data-test-id="outside">outside</p>
+            </>
+        );
+
+        await user.click(screen.getByRole('button', { name: /Метки/ }));
+
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+        await user.click(screen.getByTestId('outside'));
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Метки/ })).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.getByRole('row', { name: 'vip' })).toBeInTheDocument();
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('toggles the list from the trigger button', async () => {
+        const user = userEvent.setup();
+
+        render(<MultiSelect aria-label="Метки" options={OPTIONS} />);
+
+        const trigger = screen.getByRole('button', { name: /Метки/ });
+
+        await user.click(trigger);
+
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: /Метки/, hidden: true }));
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
     it('does not open when interactive target inside trigger is clicked', () => {
         render(
             <AdminUiProvider>
@@ -400,6 +440,27 @@ describe('MultiSelect', () => {
         render(<MultiSelect ref={ref} aria-label="Метки" options={OPTIONS} />);
 
         expect(ref.current).toBeInstanceOf(HTMLDivElement);
+    });
+
+    it('shows the option prefix in the tag and the measure row', () => {
+        const options = [
+            {
+                value: 'vip',
+                label: 'vip',
+                prefix: (
+                    <span data-test-id="prefix-vip" aria-hidden>
+                        V
+                    </span>
+                ),
+            },
+        ];
+
+        render(<MultiSelect aria-label="Метки" options={options} value={['vip']} onChange={() => undefined} />);
+
+        const tag = screen.getByRole('row', { name: 'vip' });
+
+        expect(within(tag).getByTestId('prefix-vip')).toBeInTheDocument();
+        expect(screen.getAllByTestId('prefix-vip')).toHaveLength(2);
     });
 
     it('has no axe violations in the default, disabled, and invalid states', async () => {

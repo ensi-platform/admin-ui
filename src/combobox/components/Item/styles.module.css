@@ -21,6 +21,20 @@
     white-space: nowrap;
 }
 
+.prefix {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    max-height: 100%;
+}
+
+.prefix img,
+.prefix svg {
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
 .check {
     display: block;
     flex-shrink: 0;
@@ -46,7 +60,9 @@
     padding: var(--aui-combobox-item-pad-y-sm) var(--aui-combobox-item-pad-x-sm);
 }
 
-.sm .check {
+.sm .check,
+.sm .prefix img,
+.sm .prefix svg {
     width: var(--aui-combobox-icon-size-sm);
     height: var(--aui-combobox-icon-size-sm);
 }
@@ -58,7 +74,9 @@
     padding: var(--aui-combobox-item-pad-y-md) var(--aui-combobox-item-pad-x-md);
 }
 
-.md .check {
+.md .check,
+.md .prefix img,
+.md .prefix svg {
     width: var(--aui-combobox-icon-size-md);
     height: var(--aui-combobox-icon-size-md);
 }
@@ -70,7 +88,9 @@
     padding: var(--aui-combobox-item-pad-y-lg) var(--aui-combobox-item-pad-x-lg);
 }
 
-.lg .check {
+.lg .check,
+.lg .prefix img,
+.lg .prefix svg {
     width: var(--aui-combobox-icon-size-lg);
     height: var(--aui-combobox-icon-size-lg);
 }

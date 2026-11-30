@@ -16,18 +16,20 @@ import { Select, FormSelect } from '@ensi-platform/admin-ui/select';
 
 | Prop           | Values                                      | Default | Description                       |
 | -------------- | ------------------------------------------- | ------- | --------------------------------- |
-| `options`      | `{ value, label, disabled? }[]`             | —       | options list                      |
+| `options`      | `{ value, label, disabled?, prefix? }[]`    | —       | options; `prefix` is a fixed-size visual |
 | `value`        | `string \| number \| null`                  | —       | controlled; `null` after clear    |
 | `defaultValue` | `string \| number \| null`                  | —       | uncontrolled initial              |
 | `onChange`     | `(value: string \| number \| null) => void` | —       | selection change; `null` on clear |
 | `placeholder`  | `string`                                    | —       | placeholder                       |
 | `clear`        | `boolean`                                   | `false` | clear button                      |
+| `leftAddon`    | `ReactNode`                                 | —       | slot before the value             |
+| `rightAddon`   | `ReactNode`                                 | —       | slot after clear, before chevron  |
 | `size`         | `sm` \| `md` \| `lg`                        | `md`    | size                              |
 | `invalid`      | `boolean`                                   | `false` | invalid state                     |
 | `disabled`     | `boolean`                                   | `false` | disabled                          |
 | `dataTestId`   | `string`                                    | —       | `data-test-id` for tests          |
 
-No `as` / compound `Item`.
+No `as`. A label addon opens the list. `Select.Addon capturePointer` keeps the click on the addon.
 
 ### FormSelect
 
@@ -36,7 +38,9 @@ No `as` / compound `Item`.
 | `name`        | `string`                        | —       | field name in `Form`             |
 | `label`       | `ReactNode`                     | —       | `Field.Label`                    |
 | `hint`        | `ReactNode`                     | —       | hint under the control           |
-| `options`     | `{ value, label, disabled? }[]` | —       | options list                     |
+| `options`     | `{ value, label, disabled?, prefix? }[]` | —       | options list                     |
+| `leftAddon`   | `ReactNode`                              | —       | slot before the value            |
+| `rightAddon`  | `ReactNode`                              | —       | slot after clear, before chevron |
 | `placeholder` | `string`                        | —       | placeholder                      |
 | `clear`       | `boolean`                       | `false` | clear button; writes `''` to RHF |
 | `size`        | `sm` \| `md` \| `lg`            | `md`    | size                             |

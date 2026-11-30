@@ -3,6 +3,7 @@ import {
     type KeyboardEvent,
     type MouseEvent,
     type PointerEvent,
+    type ReactNode,
     type RefObject,
     useContext,
     useRef,
@@ -20,9 +21,11 @@ import {
 
 import { FieldComboBoxClearButton, FieldSelectClearButton } from '@/field-clear-button';
 import { ChevronDown } from '@/icons';
+import { ControlAddon, isCapturePointerTarget } from '@/input/components/Addon';
 
-import { type TComboboxSize, type TComboboxVariant } from '../../types';
-import { isInteractiveTarget } from '../../utils';
+import { useSelectedOptionsCache } from '../../hooks/useSelectedOptionsCache';
+import { type IComboboxOption, type TComboboxSize, type TComboboxVariant } from '../../types';
+import { duplicateNode, isInteractiveTarget } from '../../utils';
 
 import { comboboxTriggerVariants } from './theme';
 
@@ -33,6 +36,7 @@ export const CommitHighlightedOnTabContext = createContext(true);
 
 export interface IComboboxTriggerProps {
     triggerRef: RefObject<HTMLDivElement | null>;
+    options: IComboboxOption[];
     size: TComboboxSize;
     variant: TComboboxVariant;
     clear: boolean;
@@ -45,10 +49,15 @@ export interface IComboboxTriggerProps {
     isFocusVisible?: boolean;
     /** Combobox placeholder for Input. */
     placeholder?: string;
+    /** Content before the value. */
+    leftAddon?: ReactNode;
+    /** Content after the clear button, before the chevron. */
+    rightAddon?: ReactNode;
 }
 
 export const ComboboxTrigger = ({
     triggerRef,
+    options,
     size,
     variant,
     clear,
@@ -58,30 +67,79 @@ export const ComboboxTrigger = ({
     mode,
     isFocusVisible = false,
     placeholder = '',
+    leftAddon,
+    rightAddon,
 }: IComboboxTriggerProps) => {
     const selectState = useContext(SelectStateContext);
     const comboState = useContext(ComboBoxStateContext);
     const commitHighlightedOnTab = useContext(CommitHighlightedOnTabContext);
     const inputRef = useRef<HTMLInputElement>(null);
+    /** Label addon cancels the click, so the following open must be ignored. */
+    const skipOpenAfterAddon = useRef(false);
+    const selectedKey = mode === 'select' ? (selectState?.selectedKey ?? null) : (comboState?.selectedKey ?? null);
+    const selected = useSelectedOptionsCache(selectedKey == null ? [] : [selectedKey], options)[0];
+    const selectedPrefix =
+        selected?.prefix != null && (mode === 'select' || comboState?.inputValue === selected.label)
+            ? selected.prefix
+            : null;
 
     const focusChevron = () => {
         triggerRef.current?.querySelector<HTMLButtonElement>(`.${styles.chevronButton}`)?.focus();
     };
 
-    const primeSelectFocus = (event: PointerEvent<HTMLDivElement>) => {
-        if (mode !== 'select' || isDisabled || isInteractiveTarget(event.target)) {
+    const focusControl = () => {
+        if (mode === 'select') {
+            if (!selectState?.isOpen) {
+                focusChevron();
+            }
+
             return;
         }
 
+        inputRef.current?.focus();
+    };
+
+    const primeSelectFocus = (event: PointerEvent<HTMLDivElement>) => {
+        if (
+            mode !== 'select' ||
+            isDisabled ||
+            isCapturePointerTarget(event.target) ||
+            isInteractiveTarget(event.target)
+        ) {
+            return;
+        }
+
+        if (selectState?.isOpen) {
+            if (event.target instanceof Element && event.target.closest('[data-slot="addon"]')) {
+                selectState.close();
+                skipOpenAfterAddon.current = true;
+            }
+
+            return;
+        }
+
+        skipOpenAfterAddon.current = false;
         focusChevron();
     };
 
     const openFromField = (event: MouseEvent) => {
-        if (isDisabled || isInteractiveTarget(event.target)) {
+        if (isDisabled || isCapturePointerTarget(event.target) || isInteractiveTarget(event.target)) {
             return;
         }
 
         if (mode === 'select') {
+            if (skipOpenAfterAddon.current) {
+                skipOpenAfterAddon.current = false;
+
+                return;
+            }
+
+            if (selectState?.isOpen) {
+                selectState.close();
+
+                return;
+            }
+
             focusChevron();
             selectState?.open();
 
@@ -134,6 +192,12 @@ export const ComboboxTrigger = ({
                 onClick={openFromField}
                 onKeyDownCapture={keepSelectionOnTab}
             >
+                {leftAddon ? (
+                    <ControlAddon disabled={isDisabled} onFocusControl={focusControl}>
+                        {leftAddon}
+                    </ControlAddon>
+                ) : null}
+                {selectedPrefix != null ? <span className={styles.prefix}>{duplicateNode(selectedPrefix)}</span> : null}
                 {mode === 'select' ? (
                     <SelectValue className={styles.value}>
                         {({ selectedText, isPlaceholder }) => (isPlaceholder ? null : selectedText)}
@@ -143,6 +207,11 @@ export const ComboboxTrigger = ({
                 )}
                 <span className={styles.actions}>
                     {clear ? <ClearButton isDisabled={isDisabled} size={size} variant={variant} /> : null}
+                    {rightAddon ? (
+                        <ControlAddon disabled={isDisabled} onFocusControl={focusControl}>
+                            {rightAddon}
+                        </ControlAddon>
+                    ) : null}
                     <RacButton className={styles.chevronButton} isDisabled={isDisabled}>
                         <ChevronDown className={styles.chevron} />
                     </RacButton>

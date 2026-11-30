@@ -7,6 +7,7 @@ import { type IDataTestIdProps } from '@ds/common';
 import { type IComboboxOption, type TComboboxSize, type TComboboxValue, type TComboboxVariant } from '@/combobox/types';
 import { type IFieldStateProps } from '@/field/types';
 import { type IFormFieldLayoutProps } from '@/form/types';
+import { type IControlAddonProps } from '@/input';
 
 /** MultiSelect size. */
 export type TMultiSelectSize = TComboboxSize;
@@ -37,7 +38,7 @@ export interface IMultiSelectControlProps {
 }
 
 /** Own / chrome props (not from RAC). */
-export interface IMultiSelectOwnProps extends IDataTestIdProps {
+export interface IMultiSelectOwnProps extends IDataTestIdProps, IControlAddonProps {
     /** Options list. */
     options: IComboboxOption[];
     /** Ref to the Select root (React 19 prop). */
@@ -45,7 +46,7 @@ export interface IMultiSelectOwnProps extends IDataTestIdProps {
 }
 
 /** Content slice for FormMultiSelect. */
-export interface IMultiSelectContentProps {
+export interface IMultiSelectContentProps extends IControlAddonProps {
     options: IComboboxOption[];
     clear?: boolean;
     placeholder?: string;

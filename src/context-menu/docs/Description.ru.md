@@ -10,6 +10,8 @@ import { ContextMenu } from '@ensi-platform/admin-ui/context-menu';
 - короткий список команд (закрепить, открыть в новой вкладке, удалить)
 - не для меню от кнопки-триггера — см. `Popover`
 
+`useRowMenu` хранит точку и строку. `openAt` берёт координаты нажатия. `openUnder` ставит меню под строкой. `RowMenu` рисует `ContextMenu` из этого состояния.
+
 ## API (кратко)
 
 ### ContextMenu
@@ -32,6 +34,7 @@ import { ContextMenu } from '@ensi-platform/admin-ui/context-menu';
 | ------------ | ----------- | ------------ | ---------------------- |
 | `children`   | `ReactNode` | —            | подпись                |
 | `icon`       | SVGR        | —            | иконка слева           |
+| `hint`       | `string`    | —            | подсказка; открывается и у недоступного пункта |
 | `disabled`   | `boolean`   | `false`      | недоступный пункт      |
 | `variant`    | `primary` \| `danger` | `primary` | тон пункта        |
 | `onClick`    | handler     | —            | действие               |

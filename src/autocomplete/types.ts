@@ -7,6 +7,7 @@ import { type IDataTestIdProps } from '@ds/common';
 import { type IComboboxOption, type TComboboxSize, type TComboboxValue, type TComboboxVariant } from '@/combobox/types';
 import { type IFieldStateProps } from '@/field/types';
 import { type IFormFieldLayoutProps } from '@/form/types';
+import { type IControlAddonProps } from '@/input';
 
 export type { IComboboxOption, TComboboxSize, TComboboxValue, TComboboxVariant };
 
@@ -40,7 +41,7 @@ export interface IAutocompleteControlProps {
 }
 
 /** Own / chrome props (not from RAC). */
-export interface IAutocompleteOwnProps extends IDataTestIdProps {
+export interface IAutocompleteOwnProps extends IDataTestIdProps, IControlAddonProps {
     /** Options list. */
     options: IComboboxOption[];
     /** Input placeholder. */
@@ -62,7 +63,7 @@ export interface IAutocompleteOwnProps extends IDataTestIdProps {
 }
 
 /** Content slice for FormAutocomplete. */
-export interface IAutocompleteContentProps {
+export interface IAutocompleteContentProps extends IControlAddonProps {
     options: IComboboxOption[];
     clear?: boolean;
     placeholder?: string;

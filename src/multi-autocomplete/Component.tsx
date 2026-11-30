@@ -6,12 +6,13 @@ import { type Key, ComboBox as RacComboBox } from 'react-aria-components';
 import { supportRef } from '@ds/common/support-ref';
 
 import { ComboboxList, ComboboxMultiTrigger } from '@/combobox';
+import { Addon } from '@/input/components/Addon';
 
 import { multiAutocompleteVariants } from './theme';
 import { type IMultiAutocompleteProps } from './types';
 import { fromMultiValue, toMultiValue } from './utils';
 
-export const MultiAutocomplete = supportRef(
+const MultiAutocompleteRoot = supportRef(
     ({
         ref,
         options,
@@ -23,6 +24,8 @@ export const MultiAutocomplete = supportRef(
         onInputChange,
         placeholder,
         clear = false,
+        leftAddon,
+        rightAddon,
         clientFilter = true,
         isLoading = false,
         isError = false,
@@ -74,6 +77,8 @@ export const MultiAutocomplete = supportRef(
                             mode="combobox"
                             triggerRef={triggerRef}
                             options={options}
+                            leftAddon={leftAddon}
+                            rightAddon={rightAddon}
                             size={size}
                             variant={variant}
                             clear={clear}
@@ -103,4 +108,6 @@ export const MultiAutocomplete = supportRef(
     }
 );
 
-MultiAutocomplete.displayName = 'MultiAutocomplete';
+MultiAutocompleteRoot.displayName = 'MultiAutocomplete';
+
+export const MultiAutocomplete = Object.assign(MultiAutocompleteRoot, { Addon });

@@ -423,6 +423,34 @@ describe('Autocomplete', () => {
         expect(ref.current).toBeInstanceOf(HTMLDivElement);
     });
 
+    it('shows the option prefix only while the input matches the selected label', async () => {
+        const user = userEvent.setup();
+        const options = [
+            {
+                value: 'msk',
+                label: 'Москва',
+                prefix: (
+                    <span data-test-id="prefix-msk" aria-hidden>
+                        M
+                    </span>
+                ),
+            },
+            { value: 'spb', label: 'Санкт-Петербург' },
+        ];
+
+        render(<Autocomplete aria-label="City" options={options} value="msk" onChange={() => undefined} />);
+
+        const input = screen.getByRole('combobox', { name: /City/ });
+
+        expect(input).toHaveValue('Москва');
+        expect(screen.getByTestId('prefix-msk')).toBeInTheDocument();
+
+        await user.type(input, 'x');
+
+        expect(input).toHaveValue('Москваx');
+        expect(screen.queryByTestId('prefix-msk')).not.toBeInTheDocument();
+    });
+
     it('has no axe violations in the default, disabled, and invalid states', async () => {
         const { container, unmount } = render(<Autocomplete aria-label="City" options={OPTIONS} />);
         expect(await axe(container)).toHaveNoViolations();

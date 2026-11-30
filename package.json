@@ -157,6 +157,10 @@
             "types": "./dist/button/index.d.ts",
             "import": "./dist/button/index.js"
         },
+        "./button-hint": {
+            "types": "./dist/button-hint/index.d.ts",
+            "import": "./dist/button-hint/index.js"
+        },
         "./cascade-menu": {
             "types": "./dist/cascade-menu/index.d.ts",
             "import": "./dist/cascade-menu/index.js"
@@ -212,6 +216,10 @@
         "./field": {
             "types": "./dist/field/index.d.ts",
             "import": "./dist/field/index.js"
+        },
+        "./field-list": {
+            "types": "./dist/field-list/index.d.ts",
+            "import": "./dist/field-list/index.js"
         },
         "./filters": {
             "types": "./dist/filters/index.d.ts",

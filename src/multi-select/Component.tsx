@@ -6,12 +6,13 @@ import { type Key, Select as RacSelect } from 'react-aria-components';
 import { supportRef } from '@ds/common/support-ref';
 
 import { ComboboxList, ComboboxMultiTrigger } from '@/combobox';
+import { Addon } from '@/input/components/Addon';
 
 import { multiSelectVariants } from './theme';
 import { type IMultiSelectProps } from './types';
 import { fromMultiValue, toMultiValue } from './utils';
 
-export const MultiSelect = supportRef(
+const MultiSelectRoot = supportRef(
     ({
         ref,
         options,
@@ -20,6 +21,8 @@ export const MultiSelect = supportRef(
         onChange,
         placeholder,
         clear = false,
+        leftAddon,
+        rightAddon,
         size = 'md',
         variant = 'primary',
         block = true,
@@ -60,6 +63,8 @@ export const MultiSelect = supportRef(
                             mode="select"
                             triggerRef={triggerRef}
                             options={options}
+                            leftAddon={leftAddon}
+                            rightAddon={rightAddon}
                             size={size}
                             variant={variant}
                             clear={clear}
@@ -79,4 +84,6 @@ export const MultiSelect = supportRef(
     }
 );
 
-MultiSelect.displayName = 'MultiSelect';
+MultiSelectRoot.displayName = 'MultiSelect';
+
+export const MultiSelect = Object.assign(MultiSelectRoot, { Addon });

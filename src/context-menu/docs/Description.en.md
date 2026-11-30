@@ -10,6 +10,8 @@ import { ContextMenu } from '@ensi-platform/admin-ui/context-menu';
 - short command list (pin, open in new tab, delete)
 - not for menus from a button trigger — see `Popover`
 
+`useRowMenu` stores the point and the row. `openAt` uses the click coordinates. `openUnder` places the menu under the row. `RowMenu` renders `ContextMenu` from that state.
+
 ## API (short)
 
 ### ContextMenu
@@ -32,6 +34,7 @@ import { ContextMenu } from '@ensi-platform/admin-ui/context-menu';
 | ------------ | ----------- | ------- | -------------- |
 | `children`   | `ReactNode` | —       | label          |
 | `icon`       | SVGR        | —       | leading icon   |
+| `hint`       | `string`    | —       | tooltip; also opens when the item is disabled |
 | `disabled`   | `boolean`   | `false` | disabled item  |
 | `variant`    | `primary` \| `danger` | `primary` | item tone |
 | `onClick`    | handler     | —       | action         |

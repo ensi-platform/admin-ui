@@ -16,12 +16,14 @@ import { MultiSelect, FormMultiSelect } from '@ensi-platform/admin-ui/multi-sele
 
 | Prop           | Values                                  | Default | Description                     |
 | -------------- | --------------------------------------- | ------- | ------------------------------- |
-| `options`      | `{ value, label, disabled? }[]`         | —       | options list                    |
+| `options`      | `{ value, label, disabled?, prefix? }[]` | —       | options; `prefix` is a fixed-size visual |
 | `value`        | `(string \| number)[]`                  | —       | controlled; `[]` after clear    |
 | `defaultValue` | `(string \| number)[]`                  | —       | uncontrolled initial            |
 | `onChange`     | `(value: (string \| number)[]) => void` | —       | selection change; `[]` on clear |
 | `placeholder`  | `string`                                | —       | placeholder                     |
 | `clear`        | `boolean`                               | `false` | clear entire selection          |
+| `leftAddon`    | `ReactNode`                             | —       | slot before the tags            |
+| `rightAddon`   | `ReactNode`                             | —       | slot after clear, before chevron |
 | `size`         | `sm` \| `md` \| `lg`                    | `md`    | size                            |
 | `invalid`      | `boolean`                               | `false` | invalid state                   |
 | `disabled`     | `boolean`                               | `false` | disabled                        |
@@ -36,7 +38,9 @@ Trigger shows tags with per-tag remove. No `as` / compound `Item`.
 | `name`        | `string`                        | —       | field name in `Form`     |
 | `label`       | `ReactNode`                     | —       | `Field.Label`            |
 | `hint`        | `ReactNode`                     | —       | hint under the control   |
-| `options`     | `{ value, label, disabled? }[]` | —       | options list             |
+| `options`     | `{ value, label, disabled?, prefix? }[]` | —       | options list             |
+| `leftAddon`   | `ReactNode`                              | —       | slot before the tags     |
+| `rightAddon`  | `ReactNode`                              | —       | slot after clear, before chevron |
 | `placeholder` | `string`                        | —       | placeholder              |
 | `clear`       | `boolean`                       | `false` | clear entire selection   |
 | `size`        | `sm` \| `md` \| `lg`            | `md`    | size                     |

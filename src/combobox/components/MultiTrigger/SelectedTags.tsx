@@ -8,10 +8,14 @@ import { AuiContext, defaultLabels } from '@/provider/context';
 
 import { useTagOverflow } from '../../hooks/useTagOverflow';
 import { type IComboboxOption, type TComboboxSize } from '../../types';
+import { duplicateNode } from '../../utils';
 
 import { comboboxOverflowSizeClass, comboboxTagSizeClass } from './theme';
 
 import styles from './styles.module.css';
+
+const OptionPrefix = ({ prefix }: { prefix: IComboboxOption['prefix'] }) =>
+    prefix != null ? <span className={styles.prefix}>{duplicateNode(prefix)}</span> : null;
 
 /** RAC Tag remove slot. */
 const ButtonRemove = () => (
@@ -72,6 +76,7 @@ export const SelectedTags = ({
                                 textValue={item.label}
                                 className={cn(styles.tag, comboboxTagSizeClass(size))}
                             >
+                                <OptionPrefix prefix={item.prefix} />
                                 <span className={styles.tagLabel}>{item.label}</span>
                                 <ButtonRemove />
                             </RacTag>
@@ -97,6 +102,7 @@ export const SelectedTags = ({
             <div ref={measureRef} className={styles.measureRow} aria-hidden>
                 {items.map(item => (
                     <span key={String(item.value)} className={cn(styles.tag, comboboxTagSizeClass(size))}>
+                        <OptionPrefix prefix={item.prefix} />
                         <span className={styles.tagLabel}>{item.label}</span>
                         <span className={styles.tagRemove}>
                             <Clear className={styles.tagRemoveIcon} />

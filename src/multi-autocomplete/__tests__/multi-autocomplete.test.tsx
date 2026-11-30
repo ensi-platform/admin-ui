@@ -1,6 +1,6 @@
 import { type ReactElement, createRef } from 'react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -276,6 +276,29 @@ describe('MultiAutocomplete', () => {
         renderMulti(<MultiAutocomplete ref={ref} aria-label="Tags" options={OPTIONS} />);
 
         expect(ref.current).toBeInstanceOf(HTMLDivElement);
+    });
+
+    it('shows the option prefix in the tag and the measure row', () => {
+        const options = [
+            {
+                value: 'vip',
+                label: 'vip',
+                prefix: (
+                    <span data-test-id="prefix-vip" aria-hidden>
+                        V
+                    </span>
+                ),
+            },
+        ];
+
+        renderMulti(
+            <MultiAutocomplete aria-label="Tags" options={options} value={['vip']} onChange={() => undefined} />
+        );
+
+        const tag = screen.getByRole('row', { name: 'vip' });
+
+        expect(within(tag).getByTestId('prefix-vip')).toBeInTheDocument();
+        expect(screen.getAllByTestId('prefix-vip')).toHaveLength(2);
     });
 
     it('has no axe violations in the default, disabled, and invalid states', async () => {

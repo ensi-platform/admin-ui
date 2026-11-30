@@ -5,6 +5,7 @@ import { type IDataTestIdProps } from '@ds/common';
 import { type IUseAutocompleteSuggest } from '@/autocomplete-async/types';
 import { type IFieldStateProps } from '@/field/types';
 import { type IFormFieldLayoutProps } from '@/form/types';
+import { type IControlAddonProps } from '@/input';
 import {
     type IMultiAutocompleteContentProps,
     type IMultiAutocompleteControlProps,
@@ -25,7 +26,7 @@ export interface IMultiAutocompleteAsyncControlProps extends Omit<
 > {}
 
 /** Own / chrome props (not from RAC). */
-export interface IMultiAutocompleteAsyncOwnProps extends IDataTestIdProps {
+export interface IMultiAutocompleteAsyncOwnProps extends IDataTestIdProps, IControlAddonProps {
     /** AP suggest module. Must be a stable hook reference. */
     useSuggest: IUseAutocompleteSuggest;
     /** Skip fetch below this length. */

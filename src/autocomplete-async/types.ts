@@ -11,6 +11,7 @@ import {
 } from '@/autocomplete/types';
 import { type IFieldStateProps } from '@/field/types';
 import { type IFormFieldLayoutProps } from '@/form/types';
+import { type IControlAddonProps } from '@/input';
 import { type IComboboxOption } from '@/select/types';
 
 export type { TAutocompleteSize, TAutocompleteVariant };
@@ -57,7 +58,7 @@ export interface IAutocompleteAsyncControlProps extends Omit<
 > {}
 
 /** Own / chrome props (not from RAC). */
-export interface IAutocompleteAsyncOwnProps extends IDataTestIdProps {
+export interface IAutocompleteAsyncOwnProps extends IDataTestIdProps, IControlAddonProps {
     /** AP suggest module. Must be a stable hook reference. */
     useSuggest: IUseAutocompleteSuggest;
     /** Skip fetch below this length. */

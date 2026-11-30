@@ -130,6 +130,24 @@ export const Clear: StoryObj<IAutocompleteProps> = {
     ),
 };
 
+export const WithAddons: StoryObj<IAutocompleteProps> = {
+    render: () => (
+        <div style={{ maxWidth: 320 }}>
+            <AutocompleteStoryComponent
+                aria-label="City"
+                clear
+                defaultValue="msk"
+                leftAddon="ID"
+                rightAddon="req"
+                options={[
+                    { value: 'msk', label: 'Moscow', prefix: <span aria-hidden>M</span> },
+                    { value: 'spb', label: 'Saint Petersburg', prefix: <span aria-hidden>S</span> },
+                ]}
+            />
+        </div>
+    ),
+};
+
 export const WithField: StoryObj<IAutocompleteProps> = {
     render: () => (
         <div style={{ maxWidth: 320 }}>

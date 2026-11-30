@@ -3,6 +3,8 @@ import cn from 'classnames';
 import { supportRef } from '@ds/common/support-ref';
 import { typographyStyles } from '@ds/typography';
 
+import { Tooltip } from '@/tooltip';
+
 import { useContextMenu } from '../../context';
 import { type IContextMenuItemProps } from '../../types';
 
@@ -16,7 +18,7 @@ const itemTypography = {
     lg: typographyStyles.bodyM,
 } as const;
 
-export const ContextMenuItem = supportRef(
+const ContextMenuItemButton = supportRef(
     ({
         ref,
         children,
@@ -27,7 +29,7 @@ export const ContextMenuItem = supportRef(
         dataTestId,
         onClick,
         ...props
-    }: IContextMenuItemProps) => {
+    }: Omit<IContextMenuItemProps, 'hint'>) => {
         const { size } = useContextMenu();
 
         return (
@@ -48,5 +50,35 @@ export const ContextMenuItem = supportRef(
         );
     }
 );
+
+ContextMenuItemButton.displayName = 'ContextMenu.Item';
+
+export const ContextMenuItem = ({ hint, disabled, ...props }: IContextMenuItemProps) => {
+    if (!hint) return <ContextMenuItemButton disabled={disabled} {...props} />;
+
+    if (!disabled) {
+        return (
+            <Tooltip>
+                <Tooltip.Trigger>
+                    <ContextMenuItemButton disabled={disabled} {...props} />
+                </Tooltip.Trigger>
+                <Tooltip.Content>{hint}</Tooltip.Content>
+            </Tooltip>
+        );
+    }
+
+    const label = typeof props.children === 'string' ? props.children : undefined;
+
+    return (
+        <Tooltip>
+            <Tooltip.Trigger>
+                <span className={styles.trigger} role="menuitem" aria-disabled="true" aria-label={label}>
+                    <ContextMenuItemButton disabled aria-hidden {...props} />
+                </span>
+            </Tooltip.Trigger>
+            <Tooltip.Content>{hint}</Tooltip.Content>
+        </Tooltip>
+    );
+};
 
 ContextMenuItem.displayName = 'ContextMenu.Item';

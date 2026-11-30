@@ -23,6 +23,10 @@
 | Click activates | `it('calls Item onClick')` |
 | Disabled item does not activate | `it('does not call onClick when Item is disabled')` |
 | Item icon | `it('renders Item icon')` |
+| Item without `hint` has no tooltip | `it('does not show a tooltip when Item has no hint')` |
+| Item `hint` on focus | `it('shows the item hint on focus')` |
+| Disabled item `hint` | `it('shows the item hint when the item is disabled')` |
+| `useRowMenu` `openAt` | `it('opens RowMenu at the click point')` |
 | Separator | `it('renders Separator')` |
 | `onMouseEnter` | `it('calls onMouseEnter when the pointer enters the menu')` |
 | `size` on the menu and items | `it('applies the sm size to the menu and its items')` |

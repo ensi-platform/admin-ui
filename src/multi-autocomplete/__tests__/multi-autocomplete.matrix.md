@@ -20,3 +20,4 @@
 | Tag overflow `+N` | n/a — needs browser |
 | Form submit, nullish, hint | `form-multi-autocomplete.test.tsx` |
 | Popover geometry | n/a — needs browser |
+| Option `prefix` in the tag and the measure row | `it('shows the option prefix in the tag and the measure row')` |

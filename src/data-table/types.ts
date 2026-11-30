@@ -50,6 +50,14 @@ export interface IDataTableFilterProps {
 /** Row props. `onContextMenu` is the table row prop. */
 export interface IDataTableRowProps extends ITableRowProps {}
 
+/** Options for `useTableRowMenu`. */
+export interface IUseTableRowMenuParams {
+    /** Accessible name for the actions button. */
+    label?: string;
+    /** `data-test-id` for the actions button. */
+    dataTestId?: string;
+}
+
 /** Quiet kebab button. The caller decides what the click does. */
 export interface IDataTableActionsProps extends IDataTestIdProps {
     /** Click handler. */

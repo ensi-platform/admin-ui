@@ -52,6 +52,8 @@ export interface IContextMenuItemOwnProps extends IDataTestIdProps {
     children: ReactNode;
     /** Leading icon (SVGR). */
     icon?: TSVGRIcon;
+    /** Tooltip text. Also opens when the item is disabled. */
+    hint?: string;
     /** Disables this item. */
     disabled?: boolean;
     /** Visual tone. */

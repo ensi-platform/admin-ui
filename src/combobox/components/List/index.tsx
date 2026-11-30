@@ -74,7 +74,7 @@ export const ComboboxList = ({
                                     isDisabled={item.disabled}
                                     className={comboboxItemVariants({ size, variant })}
                                 >
-                                    <ComboboxItemContent label={item.label} />
+                                    <ComboboxItemContent label={item.label} prefix={item.prefix} />
                                 </ListBoxItem>
                             )}
                         </Collection>

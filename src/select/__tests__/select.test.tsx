@@ -1,7 +1,7 @@
 import { createRef } from 'react';
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import listStyles from '@/combobox/components/List/styles.module.css';
@@ -9,6 +9,7 @@ import popoverStyles from '@/combobox/components/Popover/styles.module.css';
 import triggerStyles from '@/combobox/components/Trigger/styles.module.css';
 import { Field, useField } from '@/field';
 import clearStyles from '@/field-clear-button/styles.module.css';
+import { AddonButton } from '@/input/components/Addon';
 import { AdminUiProvider } from '@/provider';
 import { axe } from '@/test/axe';
 
@@ -163,6 +164,24 @@ describe('Select', () => {
         expect(document.querySelector('[data-testid="underlay"]')).not.toBeInTheDocument();
     });
 
+    it('closes the list on a second field click', async () => {
+        // jsdom has no layout, so the popover covers the field.
+        const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+
+        render(<Select aria-label="Status" options={OPTIONS} />);
+
+        const field = screen.getByRole('group');
+
+        await user.click(field);
+
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+        await user.click(field);
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Status/ })).toHaveAttribute('aria-expanded', 'false');
+    });
+
     it('focuses the next field from a frame click and closes the previous list', async () => {
         const user = userEvent.setup();
 
@@ -192,6 +211,45 @@ describe('Select', () => {
         expect(stage).toHaveAttribute('aria-controls', listbox.id);
         expect(listbox).toHaveFocus();
         expect(screen.getByRole('button', { name: /Status/, hidden: true })).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('closes the list on a click outside into a non-focusable area', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+
+        render(
+            <>
+                <Select aria-label="Status" options={OPTIONS} onChange={onChange} />
+                <p data-test-id="outside">outside</p>
+            </>
+        );
+
+        await user.click(screen.getByRole('button', { name: /Status/ }));
+
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+        await user.click(screen.getByTestId('outside'));
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Status/ })).toHaveAttribute('aria-expanded', 'false');
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('toggles the list from the trigger button', async () => {
+        const user = userEvent.setup();
+
+        render(<Select aria-label="Status" options={OPTIONS} />);
+
+        const trigger = screen.getByRole('button', { name: /Status/ });
+
+        await user.click(trigger);
+
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: /Status/, hidden: true }));
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('does not open when interactive target inside trigger is clicked', () => {
@@ -394,6 +452,151 @@ describe('Select', () => {
         render(<Select ref={ref} aria-label="Status" options={OPTIONS} />);
 
         expect(ref.current).toBeInstanceOf(HTMLDivElement);
+    });
+
+    it('places addons around the value', () => {
+        const { container } = render(
+            <Select
+                aria-label="Status"
+                options={OPTIONS}
+                value="draft"
+                clear
+                leftAddon="https://"
+                rightAddon="kg"
+                onChange={() => undefined}
+            />
+        );
+
+        const group = screen.getByRole('group');
+        const left = screen.getByText('https://');
+        const value = container.querySelector(`.${triggerStyles.value}`);
+        const clear = screen.getByRole('button', { name: 'Очистить' });
+        const right = screen.getByText('kg');
+        const chevron = container.querySelector(`.${triggerStyles.chevronButton}`);
+
+        const indexOf = (node: Element) => Array.from(node.parentElement?.children ?? []).indexOf(node);
+
+        expect(value).toBeTruthy();
+        expect(chevron).toBeTruthy();
+        expect(left.parentElement).toBe(group);
+        expect(indexOf(left)).toBeLessThan(indexOf(value!));
+        expect(clear.parentElement).toBe(right.parentElement);
+        expect(indexOf(clear)).toBeLessThan(indexOf(right));
+        expect(indexOf(right)).toBeLessThan(indexOf(chevron!));
+    });
+
+    it('opens the list when a label addon is clicked', async () => {
+        // jsdom has no layout, so the popover covers the field.
+        const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+
+        render(<Select aria-label="Status" options={OPTIONS} leftAddon="https://" />);
+
+        const label = screen.getByText('https://');
+
+        await user.click(label);
+
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+        await user.click(label);
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Status/ })).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('keeps the list closed when the addon captures the pointer', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Select
+                aria-label="Status"
+                options={OPTIONS}
+                leftAddon={<Select.Addon capturePointer>https://</Select.Addon>}
+            />
+        );
+
+        await user.click(screen.getByText('https://'));
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('does not focus a disabled select from the addon', async () => {
+        const user = userEvent.setup();
+
+        render(<Select aria-label="Status" options={OPTIONS} leftAddon="https://" disabled />);
+
+        await user.click(screen.getByText('https://'));
+
+        expect(screen.getByRole('button', { name: /Status/ })).not.toHaveFocus();
+    });
+
+    it('does not open the list from an addon button', async () => {
+        const user = userEvent.setup();
+        const onClick = vi.fn();
+
+        render(
+            <Select
+                aria-label="Status"
+                options={OPTIONS}
+                rightAddon={
+                    <AddonButton aria-label="Find" onClick={onClick}>
+                        go
+                    </AddonButton>
+                }
+            />
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Find' }));
+
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('shows the option prefix in the closed value and in the list', async () => {
+        const user = userEvent.setup();
+        const options = [
+            {
+                value: 'draft',
+                label: 'Черновик',
+                prefix: (
+                    <span data-test-id="prefix-draft" aria-hidden>
+                        F
+                    </span>
+                ),
+            },
+            { value: 'published', label: 'Опубликован' },
+        ];
+
+        render(<Select aria-label="Status" options={options} value="draft" onChange={() => undefined} />);
+
+        const value = document.querySelector(`.${triggerStyles.value}`);
+
+        expect(screen.getAllByTestId('prefix-draft')).toHaveLength(1);
+        expect(value).toHaveTextContent('Черновик');
+
+        await user.click(screen.getByRole('button', { name: /Status/ }));
+
+        const option = screen.getByRole('option', { name: 'Черновик' });
+
+        expect(within(option).getByTestId('prefix-draft')).toBeInTheDocument();
+        expect(screen.getAllByTestId('prefix-draft')).toHaveLength(2);
+    });
+
+    it('hides the option prefix when nothing is selected', () => {
+        render(
+            <Select
+                aria-label="Status"
+                options={[
+                    {
+                        value: 'draft',
+                        label: 'Черновик',
+                        prefix: <span data-test-id="prefix-draft">F</span>,
+                    },
+                ]}
+                placeholder="Выберите"
+            />
+        );
+
+        expect(screen.queryByTestId('prefix-draft')).not.toBeInTheDocument();
     });
 
     it('has no axe violations in the default, disabled, and invalid states', async () => {

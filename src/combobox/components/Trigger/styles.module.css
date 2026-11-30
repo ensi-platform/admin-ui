@@ -43,6 +43,20 @@
     white-space: nowrap;
 }
 
+.prefix {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    max-height: 100%;
+}
+
+.prefix img,
+.prefix svg {
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
 .actions {
     display: inline-flex;
     align-items: center;
@@ -90,7 +104,9 @@
     gap: var(--aui-combobox-gap-sm);
 }
 
-.sm .chevron {
+.sm .chevron,
+.sm .prefix img,
+.sm .prefix svg {
     width: var(--aui-combobox-icon-size-sm);
     height: var(--aui-combobox-icon-size-sm);
 }
@@ -110,7 +126,9 @@
     gap: var(--aui-combobox-gap-md);
 }
 
-.md .chevron {
+.md .chevron,
+.md .prefix img,
+.md .prefix svg {
     width: var(--aui-combobox-icon-size-md);
     height: var(--aui-combobox-icon-size-md);
 }
@@ -130,7 +148,9 @@
     gap: var(--aui-combobox-gap-lg);
 }
 
-.lg .chevron {
+.lg .chevron,
+.lg .prefix img,
+.lg .prefix svg {
     width: var(--aui-combobox-icon-size-lg);
     height: var(--aui-combobox-icon-size-lg);
 }

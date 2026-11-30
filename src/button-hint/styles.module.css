@@ -1,0 +1,14 @@
+.trigger {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+}
+
+/* A disabled button does not receive hover, so the span takes the pointer. */
+.trigger:has(:disabled) {
+    cursor: not-allowed;
+}
+
+.trigger :global(button:disabled) {
+    pointer-events: none;
+}

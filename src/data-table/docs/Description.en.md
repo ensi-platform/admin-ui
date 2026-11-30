@@ -31,4 +31,5 @@ Slots: `Header` / `Body` / `Footer` / `Row` / `Cell` / `HeaderCell` / `CheckboxC
 - `Cell` / `HeaderCell` `pin` and `Row` `pin` match `Table`. Checkbox cells stay pinned to the start
 - `Row` `onContextMenu` is the right click, the same prop as on a `Table` row. The row does not open a menu. `active` keeps `--aui-table-bg-hover`, including on a checked row, while the screen keeps the menu open
 - `Actions` is a quiet “⋯” button with `onClick`. It stays visible, with no fill. The row assembly decides what the click opens
+- `useTableRowMenu` returns `renderUtility` (the actions button) and `onRowContextMenu`. Pass the result to `RowMenu` from `context-menu`
 - `Pagination` and `PageSize` match `Table` and usually live in `Footer`

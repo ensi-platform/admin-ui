@@ -6,12 +6,13 @@ import { ComboBox as RacComboBox } from 'react-aria-components';
 import { supportRef } from '@ds/common/support-ref';
 
 import { ComboboxList, ComboboxTrigger } from '@/combobox';
+import { Addon } from '@/input/components/Addon';
 
 import { autocompleteVariants } from './theme';
 import { type IAutocompleteProps, type TComboboxValue } from './types';
 import { toSelectedKey } from './utils';
 
-export const Autocomplete = supportRef(
+const AutocompleteRoot = supportRef(
     ({
         ref,
         options,
@@ -23,6 +24,8 @@ export const Autocomplete = supportRef(
         onInputChange,
         placeholder,
         clear = false,
+        leftAddon,
+        rightAddon,
         clientFilter = true,
         isLoading = false,
         isError = false,
@@ -71,6 +74,9 @@ export const Autocomplete = supportRef(
                         <ComboboxTrigger
                             mode="combobox"
                             triggerRef={triggerRef}
+                            options={options}
+                            leftAddon={leftAddon}
+                            rightAddon={rightAddon}
                             size={size}
                             variant={variant}
                             clear={clear}
@@ -98,4 +104,6 @@ export const Autocomplete = supportRef(
     }
 );
 
-Autocomplete.displayName = 'Autocomplete';
+AutocompleteRoot.displayName = 'Autocomplete';
+
+export const Autocomplete = Object.assign(AutocompleteRoot, { Addon });

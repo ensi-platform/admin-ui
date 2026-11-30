@@ -31,3 +31,4 @@
 | Home / End                                                   | n/a — combobox list moves with arrows; Home/End are not part of the ComboBox contract here     |
 | Form submit, validation, clear writes `''`                   | `form-autocomplete.test.tsx`                                                                   |
 | Popover geometry                                             | n/a — needs browser                                                                            |
+| Option `prefix` while the input matches the selected label   | `it('shows the option prefix only while the input matches the selected label')`                |

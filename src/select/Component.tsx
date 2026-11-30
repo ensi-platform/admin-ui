@@ -6,12 +6,13 @@ import { Select as RacSelect } from 'react-aria-components';
 import { supportRef } from '@ds/common/support-ref';
 
 import { ComboboxList, ComboboxTrigger } from '@/combobox';
+import { Addon } from '@/input/components/Addon';
 
 import { selectVariants } from './theme';
 import { type ISelectProps, type TComboboxValue } from './types';
 import { toSelectedKey } from './utils';
 
-export const Select = supportRef(
+const SelectRoot = supportRef(
     ({
         ref,
         options,
@@ -20,6 +21,8 @@ export const Select = supportRef(
         onChange,
         placeholder,
         clear = false,
+        leftAddon,
+        rightAddon,
         size = 'md',
         variant = 'primary',
         block = true,
@@ -56,6 +59,9 @@ export const Select = supportRef(
                         <ComboboxTrigger
                             mode="select"
                             triggerRef={triggerRef}
+                            options={options}
+                            leftAddon={leftAddon}
+                            rightAddon={rightAddon}
                             size={size}
                             variant={variant}
                             clear={clear}
@@ -72,4 +78,6 @@ export const Select = supportRef(
     }
 );
 
-Select.displayName = 'Select';
+SelectRoot.displayName = 'Select';
+
+export const Select = Object.assign(SelectRoot, { Addon });

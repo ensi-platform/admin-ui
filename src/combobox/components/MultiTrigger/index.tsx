@@ -2,6 +2,7 @@ import {
     type FocusEvent,
     type MouseEvent,
     type PointerEvent,
+    type ReactNode,
     type RefObject,
     useContext,
     useEffect,
@@ -21,6 +22,7 @@ import {
 
 import { FieldMultiComboBoxClearButton, FieldMultiSelectClearButton } from '@/field-clear-button';
 import { ChevronDown } from '@/icons';
+import { ControlAddon, isCapturePointerTarget } from '@/input/components/Addon';
 
 import { useSelectedOptionsCache } from '../../hooks/useSelectedOptionsCache';
 import { type IComboboxOption, type TComboboxSize, type TComboboxVariant } from '../../types';
@@ -63,6 +65,10 @@ export interface IComboboxMultiTriggerProps {
     isFocusVisible?: boolean;
     'aria-label'?: string;
     'aria-labelledby'?: string;
+    /** Content before the tags. */
+    leftAddon?: ReactNode;
+    /** Content after the clear button, before the chevron. */
+    rightAddon?: ReactNode;
 }
 
 export const ComboboxMultiTrigger = ({
@@ -79,12 +85,16 @@ export const ComboboxMultiTrigger = ({
     isFocusVisible = false,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledby,
+    leftAddon,
+    rightAddon,
 }: IComboboxMultiTriggerProps) => {
     const selectState = useContext(SelectStateContext);
     const comboState = useContext(ComboBoxStateContext);
     const wrapRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const inputSizerRef = useRef<HTMLSpanElement>(null);
+    /** Label addon cancels the click, so the following open must be ignored. */
+    const skipOpenAfterAddon = useRef(false);
     const [expanded, setExpanded] = useState(false);
 
     const selectedKeys = useMemo(() => {
@@ -124,20 +134,59 @@ export const ComboboxMultiTrigger = ({
         triggerRef.current?.querySelector<HTMLButtonElement>(`.${styles.chevronButton}`)?.focus();
     };
 
-    const primeSelectFocus = (event: PointerEvent<HTMLDivElement>) => {
-        if (mode !== 'select' || isDisabled || isInteractiveTarget(event.target)) {
+    const focusControl = () => {
+        if (mode === 'select') {
+            if (!selectState?.isOpen) {
+                focusChevron();
+            }
+
             return;
         }
 
+        inputRef.current?.focus();
+    };
+
+    const primeSelectFocus = (event: PointerEvent<HTMLDivElement>) => {
+        if (
+            mode !== 'select' ||
+            isDisabled ||
+            isCapturePointerTarget(event.target) ||
+            isInteractiveTarget(event.target)
+        ) {
+            return;
+        }
+
+        if (selectState?.isOpen) {
+            if (event.target instanceof Element && event.target.closest('[data-slot="addon"]')) {
+                selectState.close();
+                skipOpenAfterAddon.current = true;
+            }
+
+            return;
+        }
+
+        skipOpenAfterAddon.current = false;
         focusChevron();
     };
 
     const openFromField = (event: MouseEvent) => {
-        if (isDisabled || isInteractiveTarget(event.target)) {
+        if (isDisabled || isCapturePointerTarget(event.target) || isInteractiveTarget(event.target)) {
             return;
         }
 
         if (mode === 'select') {
+            if (skipOpenAfterAddon.current) {
+                skipOpenAfterAddon.current = false;
+
+                return;
+            }
+
+            if (selectState?.isOpen) {
+                selectState.close();
+
+                return;
+            }
+
             focusChevron();
             selectState?.open();
 
@@ -191,6 +240,11 @@ export const ComboboxMultiTrigger = ({
                 onPointerDown={primeSelectFocus}
                 onClick={openFromField}
             >
+                {leftAddon ? (
+                    <ControlAddon disabled={isDisabled} onFocusControl={focusControl}>
+                        {leftAddon}
+                    </ControlAddon>
+                ) : null}
                 {showSelectPlaceholder ? (
                     <span className={styles.placeholder}>{placeholder}</span>
                 ) : (
@@ -209,6 +263,11 @@ export const ComboboxMultiTrigger = ({
                 )}
                 <span className={styles.actions}>
                     {clear ? <ClearButton isDisabled={isDisabled} size={size} variant={variant} /> : null}
+                    {rightAddon ? (
+                        <ControlAddon disabled={isDisabled} onFocusControl={focusControl}>
+                            {rightAddon}
+                        </ControlAddon>
+                    ) : null}
                     <RacButton className={styles.chevronButton} isDisabled={isDisabled}>
                         <ChevronDown className={styles.chevron} />
                     </RacButton>

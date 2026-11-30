@@ -169,6 +169,24 @@ export const Invalid: StoryObj<ISelectProps> = {
     render: Default.render,
 };
 
+export const WithAddons: StoryObj<ISelectProps> = {
+    render: () => (
+        <div style={{ maxWidth: 320 }}>
+            <SelectStoryComponent
+                aria-label="Status"
+                clear
+                defaultValue="draft"
+                leftAddon="ID"
+                rightAddon="req"
+                options={[
+                    { value: 'draft', label: 'Draft', prefix: <span aria-hidden>D</span> },
+                    { value: 'published', label: 'Published', prefix: <span aria-hidden>P</span> },
+                ]}
+            />
+        </div>
+    ),
+};
+
 export const WithField: StoryObj<ISelectProps> = {
     render: () => (
         <div style={{ maxWidth: 320 }}>

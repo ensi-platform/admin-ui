@@ -4,12 +4,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ContextMenu } from '@/context-menu';
+import { ContextMenu, RowMenu } from '@/context-menu';
 import { AdminUiProvider } from '@/provider';
 import { useTableRowSelection } from '@/table';
 import { axe } from '@/test/axe';
 
-import { DataTable } from '..';
+import { DataTable, useTableRowMenu } from '..';
 import { type IDataTableSort } from '../types';
 
 const renderWithProvider = (ui: ReactElement) => render(<AdminUiProvider>{ui}</AdminUiProvider>);
@@ -529,5 +529,36 @@ describe('DataTable', () => {
         );
 
         expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('opens the row menu from the actions button', async () => {
+        const user = userEvent.setup();
+
+        const Probe = () => {
+            const menu = useTableRowMenu<{ id: string }>({ label: 'Row actions' });
+
+            return (
+                <>
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td>{menu.renderUtility({ id: 'row-1' })}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <RowMenu menu={menu}>
+                        <ContextMenu.Item>Open</ContextMenu.Item>
+                    </RowMenu>
+                </>
+            );
+        };
+
+        render(<Probe />);
+
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Row actions' }));
+
+        expect(screen.getByRole('menuitem', { name: 'Open' })).toBeInTheDocument();
     });
 });

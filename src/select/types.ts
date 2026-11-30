@@ -7,6 +7,7 @@ import { type IDataTestIdProps } from '@ds/common';
 import { type IComboboxOption, type TComboboxSize, type TComboboxValue, type TComboboxVariant } from '@/combobox/types';
 import { type IFieldStateProps } from '@/field/types';
 import { type IFormFieldLayoutProps } from '@/form/types';
+import { type IControlAddonProps } from '@/input';
 
 /** Select size. */
 export type TSelectSize = TComboboxSize;
@@ -37,7 +38,7 @@ export interface ISelectControlProps {
 }
 
 /** Own / chrome props (not from RAC). */
-export interface ISelectOwnProps extends IDataTestIdProps {
+export interface ISelectOwnProps extends IDataTestIdProps, IControlAddonProps {
     /** Options list. */
     options: IComboboxOption[];
     /** Ref to the Select root (React 19 prop). */
@@ -45,7 +46,7 @@ export interface ISelectOwnProps extends IDataTestIdProps {
 }
 
 /** Content slice for FormSelect. */
-export interface ISelectContentProps {
+export interface ISelectContentProps extends IControlAddonProps {
     options: IComboboxOption[];
     clear?: boolean;
     placeholder?: string;

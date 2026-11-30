@@ -15,6 +15,7 @@
 | `label` overrides the actions name                               | `it('uses the actions label as the accessible name')`                |
 | Row checkbox, select-all, actions click does not select          | `it('selects a row from the cell and skips the actions button')`     |
 | `onContextMenu` is forwarded; the row does not open a menu       | `it('forwards onContextMenu from the row')`                          |
+| `useTableRowMenu` opens under the actions button                  | `it('opens the row menu from the actions button')`                   |
 | `Footer` is outside the table                                    | `it('opens the menu from the kebab click wired by the caller')`      |
 | `size` / `block` / `zebra` / `align` / `noWrap` / `width`        | n/a — same chrome as `Table`; proof lives in `table.test.tsx`        |
 | `PageSize` / `Pagination`                                        | n/a — re-exported `Table` parts; proof lives in `table/__tests__`    |
