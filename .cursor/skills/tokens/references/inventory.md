@@ -55,7 +55,7 @@ Light brand is neutral (`neutral-800` = `#1b1d22`, fg `neutral-50`). Dark brand 
 | vertical-tabs | `vertical-tabs-fg-primary/muted`, `vertical-tabs-bg-selected`, `vertical-tabs-border-focus`, `vertical-tabs-list-border`, `vertical-tabs-item-radius`, `vertical-tabs-col-w`, `vertical-tabs-col-gap`, `vertical-tabs-gap-sm\|md\|lg`, `vertical-tabs-pad-y/x-sm\|md\|lg`, `vertical-tabs-panel-shift`, `vertical-tabs-duration-normal`, `vertical-tabs-ease-out` |
 | tree | nested rows: `tree-fg-primary/muted`, `tree-item-bg-hover/selected/selected-hover`, `tree-border-focus`, `tree-item-pad-y/x`, `tree-item-indent`, `tree-item-gap`, `tree-chevron-size`, `tree-duration-fast`, `tree-ease-out` |
 | table | `table-filter-min-w` (header filter panel fits two range fields), `table-filter-sort-gap` (filter fields to sort actions), `table-page-size-min` |
-| data-table | aliases the table place for the actions cell: `data-table-pad-x/y-utility`, `data-table-fg-muted/primary`, `data-table-border-focus`, `data-table-duration-fast`, `data-table-ease-out` |
+| data-table | aliases the table place for the actions cell: `data-table-pad-x/y-utility`, `data-table-fg-muted/primary`, `data-table-border-focus`, `data-table-duration-fast`, `data-table-ease-out`, `data-table-action-hit`, `data-table-action-icon` |
 | cascade-menu | `cascade-menu-gap-sm/md`, `cascade-menu-pad-x-sm`, `cascade-menu-pad-y-sm`, `cascade-menu-flyout-gap` (item gap inside a flyout) |
 | dropzone | `dropzone-skeleton-line-h` |
 | toast | `toast-close-fg-hover` (mixed from the toast accent and title on the toast root) |

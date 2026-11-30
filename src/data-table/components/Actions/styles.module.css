@@ -1,12 +1,12 @@
 .trigger {
     display: inline-flex;
     align-items: center;
-    justify-content: end;
+    justify-content: center;
     box-sizing: border-box;
-    width: 100%;
-    height: 100%;
+    width: var(--aui-data-table-action-hit);
+    height: var(--aui-data-table-action-hit);
     margin: 0;
-    padding: var(--aui-data-table-pad-y-utility) var(--aui-data-table-pad-x-utility);
+    padding: 0;
     border: none;
     background: transparent;
     color: var(--aui-data-table-fg-muted);
@@ -25,8 +25,8 @@
 }
 
 .icon {
-    width: 1rem;
-    height: 1rem;
+    width: var(--aui-data-table-action-icon);
+    height: var(--aui-data-table-action-icon);
     flex-shrink: 0;
 }
 

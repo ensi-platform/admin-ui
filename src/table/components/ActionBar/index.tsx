@@ -50,7 +50,7 @@ export const TableActionBar = ({
     const overflow = items.slice(Math.max(0, visibleCount));
 
     return (
-        <div className={cn(styles.root, className)} data-test-id={dataTestId}>
+        <div className={cn(styles.root, className)} data-row-actions="" data-test-id={dataTestId}>
             {visible.map(item => (
                 <ActionButton key={item.key ?? String(item.text)} item={item} size={size} />
             ))}
@@ -59,14 +59,14 @@ export const TableActionBar = ({
                     <Popover.Trigger>
                         <Button
                             type="button"
-                            size={size === 'lg' ? 'md' : 'sm'}
+                            size="md"
                             variant="secondary"
+                            hidden
                             aria-label={resolvedOverflowLabel}
                             icon={{ Component: MoreVertical }}
-                            className={styles.overflowTrigger}
                             onClick={event => event.stopPropagation()}
                         >
-                            <span className={styles.visuallyHidden}>{resolvedOverflowLabel}</span>
+                            {resolvedOverflowLabel}
                         </Button>
                     </Popover.Trigger>
                     <Popover.Content placement="bottom end">

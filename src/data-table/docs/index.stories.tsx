@@ -39,7 +39,7 @@ const OrderRow = ({
     >
         <DataTable.Cell>{row.city}</DataTable.Cell>
         <DataTable.Cell>{row.email}</DataTable.Cell>
-        <DataTable.Cell utility>
+        <DataTable.Cell pin="end" utility>
             <DataTable.Actions
                 onClick={event => {
                     const rect = event.currentTarget.getBoundingClientRect();
@@ -119,7 +119,7 @@ export const Default: StoryObj<IDataTableProps> = {
                                 </DataTable.Filter>
                             </DataTable.HeaderCell>
                             <DataTable.HeaderCell>Email</DataTable.HeaderCell>
-                            <DataTable.HeaderCell utility />
+                            <DataTable.HeaderCell pin="end" utility />
                         </DataTable.Row>
                     </DataTable.Header>
                     <DataTable.Body>

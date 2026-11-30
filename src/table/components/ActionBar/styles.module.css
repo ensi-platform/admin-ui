@@ -1,8 +1,8 @@
 .root {
     display: inline-flex;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--aui-table-action-gap);
-    padding: var(--aui-table-pad-y-utility) var(--aui-table-pad-x-utility);
 }
 
 .menu {
@@ -19,20 +19,3 @@
     padding: var(--aui-table-pad-y-sm) var(--aui-table-pad-x-md);
 }
 
-.overflowTrigger {
-    min-width: unset;
-    padding-left: var(--aui-table-pad-x-sm);
-    padding-right: var(--aui-table-pad-x-sm);
-}
-
-.visuallyHidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}

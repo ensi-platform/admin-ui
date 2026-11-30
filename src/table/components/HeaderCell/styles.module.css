@@ -81,8 +81,9 @@
 .utility {
     width: 1%;
     white-space: nowrap;
-    padding-left: var(--aui-table-pad-x-utility);
-    padding-right: var(--aui-table-pad-x-utility);
+    padding-left: 0;
+    padding-right: 0;
+    text-align: end;
 }
 
 .utility[data-sortable]:not([data-filter]),

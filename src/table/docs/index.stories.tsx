@@ -284,7 +284,9 @@ export const Default: StoryObj<ITableBaseProps> = {
                                     <Table.HeaderCell noWrap width={220}>
                                         Note
                                     </Table.HeaderCell>
-                                    <Table.HeaderCell utility>Actions</Table.HeaderCell>
+                                    <Table.HeaderCell pin="end" utility>
+                                        Actions
+                                    </Table.HeaderCell>
                                 </Table.Row>
                             </Table.Header>
                             <Table.Body>
@@ -319,7 +321,7 @@ export const Default: StoryObj<ITableBaseProps> = {
                                             <Table.Cell noWrap>{row.warehouse}</Table.Cell>
                                             <Table.Cell noWrap>{row.channel}</Table.Cell>
                                             <Table.Cell noWrap>{row.note}</Table.Cell>
-                                            <Table.Cell utility>
+                                            <Table.Cell pin="end" utility>
                                                 <Table.ActionBar
                                                     visibleCount={1}
                                                     items={[

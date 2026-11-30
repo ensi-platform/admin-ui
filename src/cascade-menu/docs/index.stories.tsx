@@ -17,7 +17,7 @@ import { typographyStyles } from '@/ds/typography';
 import { Field, useField } from '@/field';
 import { Filters } from '@/filters';
 import { GridLayout } from '@/grid-layout';
-import { Cart, ChevronDown, LogoEnsiMark, Package, Users } from '@/icons';
+import { Cart, ChevronDown, LogoEnsiMark, Package, Settings, Users } from '@/icons';
 import { Input } from '@/input';
 import { Link } from '@/link';
 import { MultiAutocompleteAsync } from '@/multi-autocomplete-async';
@@ -914,9 +914,6 @@ const ListPageContent = () => {
                 <div style={{ display: 'flex', gap: 8 }}>
                     {view === 'table' ? (
                         <>
-                            <Button variant="secondary" onClick={() => setColumnSettingsOpen(true)}>
-                                Configure table
-                            </Button>
                             <Button variant="secondary" onClick={() => setView('filters')}>
                                 Filters
                             </Button>
@@ -1017,7 +1014,17 @@ const ListPageContent = () => {
                                     aria-label="Select all"
                                 />
                                 {columns.map(headerColumn)}
-                                <DataTable.HeaderCell utility />
+                                <DataTable.HeaderCell pin="end" utility>
+                                    <Button
+                                        variant="secondary"
+                                        hidden
+                                        aria-label="Configure table"
+                                        icon={{ Component: Settings }}
+                                        onClick={() => setColumnSettingsOpen(true)}
+                                    >
+                                        Configure table
+                                    </Button>
+                                </DataTable.HeaderCell>
                             </DataTable.Row>
                         </DataTable.Header>
                         <DataTable.Body>
@@ -1036,7 +1043,7 @@ const ListPageContent = () => {
                                         aria-label={`Select ${row.id}`}
                                     />
                                     {columns.map(id => bodyColumn(row, id))}
-                                    <DataTable.Cell utility>
+                                    <DataTable.Cell pin="end" utility>
                                         <DataTable.Actions
                                             onClick={event => {
                                                 const rect = event.currentTarget.getBoundingClientRect();

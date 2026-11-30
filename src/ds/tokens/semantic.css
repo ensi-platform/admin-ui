@@ -833,6 +833,9 @@
     --aui-data-table-border-focus: var(--aui-table-border-focus);
     --aui-data-table-duration-fast: var(--aui-table-duration-fast);
     --aui-data-table-ease-out: var(--aui-table-ease-out);
+    /* same box as a default icon button, so the kebab shares its center */
+    --aui-data-table-action-hit: var(--aui-button-h-md);
+    --aui-data-table-action-icon: var(--aui-font-size-xl);
 
     /* tabs — underline + sliding indicator */
     --aui-tabs-fg-primary: var(--aui-page-fg-primary);

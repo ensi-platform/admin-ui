@@ -6,4 +6,6 @@ export const docsCssVariables = `/* CSS variables — DataTable (--aui-data-tabl
 --aui-data-table-fg-primary: var(--aui-table-fg-primary); /* primary foreground */
 --aui-data-table-border-focus: var(--aui-table-border-focus); /* focus border */
 --aui-data-table-duration-fast: var(--aui-table-duration-fast); /* fast transition duration */
---aui-data-table-ease-out: var(--aui-table-ease-out); /* ease-out curve */`;
+--aui-data-table-ease-out: var(--aui-table-ease-out); /* ease-out curve */
+--aui-data-table-action-hit: var(--aui-button-h-md); /* kebab box, matches an icon button */
+--aui-data-table-action-icon: var(--aui-font-size-xl); /* kebab glyph */`;

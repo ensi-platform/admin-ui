@@ -29,13 +29,8 @@
 .utility {
     width: 1%;
     white-space: nowrap;
-    padding: var(--aui-table-pad-y-utility) var(--aui-table-pad-x-utility);
-}
-
-/* 1px lets the actions button stretch to the row height. */
-.utility:has([data-row-actions]) {
-    height: 1px;
-    padding: 0;
+    padding: var(--aui-table-pad-y-utility) 0;
+    text-align: end;
 }
 
 .pin {
