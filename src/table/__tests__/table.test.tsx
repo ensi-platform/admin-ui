@@ -1,8 +1,8 @@
-import { createRef, type ReactElement, useState } from 'react';
+import { createRef, type ReactElement, type ReactNode, useState } from 'react';
 
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Loader } from '@/loader';
 import { AdminUiProvider } from '@/provider';
@@ -12,6 +12,7 @@ import { Table, useTableRowSelection } from '..';
 
 import cellStyles from '../components/Cell/styles.module.css';
 import checkboxCellStyles from '../components/CheckboxCell/styles.module.css';
+import detailStyles from '../components/Detail/styles.module.css';
 import headerStyles from '../components/Header/styles.module.css';
 import headerCellStyles from '../components/HeaderCell/styles.module.css';
 import shellStyles from '../styles.module.css';
@@ -1075,5 +1076,833 @@ describe('Table', () => {
         );
 
         expect(await axe(disabled.container)).toHaveNoViolations();
+    });
+
+    it('expands a row without toggling its checkbox', async () => {
+        const user = userEvent.setup();
+
+        const Demo = () => {
+            const ids = rows.map(row => row.id);
+            const { isSelected, toggle } = useTableRowSelection(ids);
+            const [open, setOpen] = useState(false);
+            const row = rows[0];
+
+            return (
+                <Table hasChecked>
+                    <Table.Scroll>
+                        <Table.Table>
+                            <Table.Body>
+                                <Table.Row checked={isSelected(row.id)}>
+                                    <Table.CheckboxCell
+                                        checked={isSelected(row.id)}
+                                        onChange={() => toggle(row.id)}
+                                        aria-label={`Select ${row.name}`}
+                                    />
+                                    <Table.Cell utility>
+                                        <Table.Expand
+                                            expanded={open}
+                                            onExpandedChange={setOpen}
+                                            controls="order-lines"
+                                            label="Line items"
+                                        />
+                                    </Table.Cell>
+                                    <Table.Cell>{row.name}</Table.Cell>
+                                </Table.Row>
+                            </Table.Body>
+                        </Table.Table>
+                    </Table.Scroll>
+                </Table>
+            );
+        };
+
+        render(<Demo />);
+
+        const chevron = screen.getByRole('button', { name: 'Line items' });
+
+        expect(chevron).toHaveAttribute('aria-expanded', 'false');
+        expect(chevron).toHaveAttribute('aria-controls', 'order-lines');
+
+        await user.click(chevron);
+
+        expect(chevron).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByRole('checkbox', { name: 'Select Alice' })).not.toBeChecked();
+    });
+
+    it('does not expand a row from a disabled chevron', async () => {
+        const user = userEvent.setup();
+        const onExpandedChange = vi.fn();
+
+        render(
+            <Table>
+                <Table.Scroll>
+                    <Table.Table>
+                        <Table.Body>
+                            <Table.Row>
+                                <Table.Cell utility>
+                                    <Table.Expand
+                                        expanded={false}
+                                        onExpandedChange={onExpandedChange}
+                                        disabled
+                                        label="Line items"
+                                    />
+                                </Table.Cell>
+                            </Table.Row>
+                        </Table.Body>
+                    </Table.Table>
+                </Table.Scroll>
+            </Table>
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Line items' }));
+
+        expect(onExpandedChange).not.toHaveBeenCalled();
+    });
+
+    it('renders a nested table in the detail row', () => {
+        render(
+            <Table>
+                <Table.Scroll>
+                    <Table.Table>
+                        <Table.Body>
+                            <Table.Detail id="order-lines" colSpan={3} dataTestId="detail">
+                                <Table nested dataTestId="nested">
+                                    <Table.Scroll>
+                                        <Table.Table>
+                                            <Table.Body>
+                                                <Table.Row>
+                                                    <Table.Cell>SKU-1</Table.Cell>
+                                                </Table.Row>
+                                            </Table.Body>
+                                        </Table.Table>
+                                    </Table.Scroll>
+                                </Table>
+                            </Table.Detail>
+                        </Table.Body>
+                    </Table.Table>
+                </Table.Scroll>
+            </Table>
+        );
+
+        const detail = screen.getByTestId('detail');
+
+        expect(detail).toHaveAttribute('data-detail');
+        expect(detail.querySelector('td')).toHaveAttribute('colspan', '3');
+        expect(screen.getByText('SKU-1')).toBeInTheDocument();
+        expect(screen.getByTestId('nested')).toHaveAttribute('data-nested');
+    });
+
+    it('marks a nested table shell', () => {
+        render(
+            <Table nested dataTestId="nested">
+                <Table.Scroll>
+                    <Table.Table>
+                        <Table.Body>
+                            <Table.Row>
+                                <Table.Cell>SKU-1</Table.Cell>
+                            </Table.Row>
+                        </Table.Body>
+                    </Table.Table>
+                </Table.Scroll>
+            </Table>
+        );
+
+        expect(screen.getByTestId('nested')).toHaveAttribute('data-nested');
+    });
+
+    it('has no axe violations on an expanded row', async () => {
+        const { container } = render(
+            <Table>
+                <Table.Scroll>
+                    <Table.Table>
+                        <Table.Header>
+                            <Table.Row>
+                                <Table.HeaderCell>Order</Table.HeaderCell>
+                            </Table.Row>
+                        </Table.Header>
+                        <Table.Body>
+                            <Table.Row>
+                                <Table.Cell utility>
+                                    <Table.Expand
+                                        expanded
+                                        controls="order-lines"
+                                        onExpandedChange={() => undefined}
+                                        label="Line items"
+                                    />
+                                </Table.Cell>
+                                <Table.Cell>ORD-1042</Table.Cell>
+                            </Table.Row>
+                            <Table.Detail id="order-lines" colSpan={2}>
+                                <Table nested>
+                                    <Table.Scroll>
+                                        <Table.Table>
+                                            <Table.Body>
+                                                <Table.Row>
+                                                    <Table.Cell>SKU-1</Table.Cell>
+                                                </Table.Row>
+                                            </Table.Body>
+                                        </Table.Table>
+                                    </Table.Scroll>
+                                </Table>
+                            </Table.Detail>
+                        </Table.Body>
+                    </Table.Table>
+                </Table.Scroll>
+            </Table>
+        );
+
+        expect(screen.getByRole('button', { name: 'Line items' })).toHaveAttribute('aria-expanded', 'true');
+        expect(await axe(container)).toHaveNoViolations();
+    });
+
+    describe('Detail', () => {
+        type TResizeCallback = () => void;
+        const resizeObservers = new Map<Element, TResizeCallback[]>();
+
+        // jsdom: no layout — widths come from data-w / data-cw, see story `Nested`.
+        const mockLayout = () => {
+            const widthSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function getWidth(
+                this: HTMLElement
+            ) {
+                if (this.tagName === 'TD' && this.parentElement?.hasAttribute('data-detail')) return 1000;
+
+                return Number(this.dataset.w ?? 0);
+            });
+            const clientSpy = vi
+                .spyOn(Element.prototype, 'clientWidth', 'get')
+                .mockImplementation(function getClientWidth(this: Element) {
+                    return this instanceof HTMLElement ? Number(this.dataset.cw ?? 0) : 0;
+                });
+
+            return () => {
+                widthSpy.mockRestore();
+                clientSpy.mockRestore();
+            };
+        };
+
+        const stubResizeObserver = () => {
+            resizeObservers.clear();
+            vi.stubGlobal(
+                'ResizeObserver',
+                class {
+                    constructor(private readonly callback: () => void) {}
+
+                    observe = (target: Element) => {
+                        resizeObservers.set(target, [...(resizeObservers.get(target) ?? []), this.callback]);
+                    };
+
+                    unobserve = vi.fn();
+
+                    disconnect = vi.fn();
+                }
+            );
+        };
+
+        /** Fire only the observers that watch this element. */
+        const resize = (target: Element) => act(() => resizeObservers.get(target)?.forEach(callback => callback()));
+
+        const OrdersTable = ({
+            detail,
+            header = true,
+            extraColumn = false,
+        }: {
+            detail: ReactNode;
+            header?: boolean;
+            extraColumn?: boolean;
+        }) => (
+            <Table>
+                {/* jsdom: no layout — computed `overflow` is not split into `overflowX`, see story `Nested`. */}
+                <Table.Scroll style={{ overflowX: 'auto' }} data-cw="640" dataTestId="scroll">
+                    <Table.Table>
+                        {header ? (
+                            <Table.Header>
+                                <Table.Row>
+                                    <Table.HeaderCell utility data-w="40" />
+                                    <Table.HeaderCell data-w="200">Order</Table.HeaderCell>
+                                    <Table.HeaderCell colSpan={2}>City</Table.HeaderCell>
+                                    {extraColumn ? <Table.HeaderCell>Status</Table.HeaderCell> : null}
+                                </Table.Row>
+                            </Table.Header>
+                        ) : null}
+                        <Table.Body>
+                            <Table.Row>
+                                <Table.Cell utility data-w="40" />
+                                <Table.Cell>ORD-1042</Table.Cell>
+                                <Table.Cell>Moscow</Table.Cell>
+                                <Table.Cell>Center</Table.Cell>
+                                {extraColumn ? <Table.Cell>New</Table.Cell> : null}
+                            </Table.Row>
+                            {detail}
+                        </Table.Body>
+                    </Table.Table>
+                </Table.Scroll>
+            </Table>
+        );
+
+        const getContent = () => screen.getByTestId('detail').querySelector('td')!.firstElementChild as HTMLElement;
+
+        it('spans the detail row across the header columns', () => {
+            render(
+                <OrdersTable
+                    detail={
+                        <Table.Detail id="lines" dataTestId="detail">
+                            Lines
+                        </Table.Detail>
+                    }
+                />
+            );
+
+            expect(screen.getByTestId('detail').querySelector('td')).toHaveAttribute('colspan', '4');
+        });
+
+        it('spans the detail row across the first data row without a header', () => {
+            render(
+                <OrdersTable
+                    header={false}
+                    detail={
+                        <Table.Detail id="lines" dataTestId="detail">
+                            Lines
+                        </Table.Detail>
+                    }
+                />
+            );
+
+            expect(screen.getByTestId('detail').querySelector('td')).toHaveAttribute('colspan', '4');
+        });
+
+        it('updates the detail span when a column is added', async () => {
+            // The same element: a memoized detail does not re-render when the header changes.
+            const detail = (
+                <Table.Detail id="lines" dataTestId="detail">
+                    Lines
+                </Table.Detail>
+            );
+            const { rerender } = render(<OrdersTable detail={detail} />);
+
+            expect(screen.getByTestId('detail').querySelector('td')).toHaveAttribute('colspan', '4');
+
+            rerender(<OrdersTable detail={detail} extraColumn />);
+
+            await waitFor(() =>
+                expect(screen.getByTestId('detail').querySelector('td')).toHaveAttribute('colspan', '5')
+            );
+        });
+
+        it('renders the detail only while expanded', () => {
+            const detail = (expanded: boolean) => (
+                <Table.Detail id="lines" expanded={expanded} dataTestId="detail">
+                    Lines
+                </Table.Detail>
+            );
+            const { rerender } = render(<OrdersTable detail={detail(false)} />);
+
+            expect(screen.queryByTestId('detail')).not.toBeInTheDocument();
+            expect(screen.queryByText('Lines')).not.toBeInTheDocument();
+
+            rerender(<OrdersTable detail={detail(true)} />);
+
+            expect(screen.getByTestId('detail')).toHaveTextContent('Lines');
+        });
+
+        it('keeps a collapsed detail mounted and hidden', () => {
+            const detail = (expanded: boolean) => (
+                <Table.Detail id="lines" expanded={expanded} keepMounted dataTestId="detail">
+                    <button type="button">Reload</button>
+                </Table.Detail>
+            );
+            const { rerender } = render(<OrdersTable detail={detail(false)} />);
+
+            expect(screen.getByTestId('detail')).toHaveAttribute('id', 'lines');
+            expect(screen.getByTestId('detail')).toHaveAttribute('hidden');
+            expect(screen.getByText('Reload')).not.toBeVisible();
+
+            rerender(<OrdersTable detail={detail(true)} />);
+
+            expect(screen.getByTestId('detail')).not.toHaveAttribute('hidden');
+            expect(screen.getByRole('button', { name: 'Reload' })).toBeVisible();
+        });
+
+        it('links the chevron to the detail row it opens', async () => {
+            const user = userEvent.setup();
+
+            const Demo = () => {
+                const [open, setOpen] = useState(false);
+
+                return (
+                    <Table>
+                        <Table.Scroll>
+                            <Table.Table>
+                                <Table.Body>
+                                    <Table.Row>
+                                        <Table.Cell utility>
+                                            <Table.Expand
+                                                expanded={open}
+                                                onExpandedChange={setOpen}
+                                                controls="order-lines"
+                                                label="Line items"
+                                            />
+                                        </Table.Cell>
+                                        <Table.Cell>ORD-1042</Table.Cell>
+                                    </Table.Row>
+                                    <Table.Detail id="order-lines" expanded={open}>
+                                        SKU-1
+                                    </Table.Detail>
+                                </Table.Body>
+                            </Table.Table>
+                        </Table.Scroll>
+                    </Table>
+                );
+            };
+
+            render(<Demo />);
+
+            const chevron = screen.getByRole('button', { name: 'Line items' });
+
+            expect(chevron).toHaveAttribute('aria-expanded', 'false');
+            expect(document.getElementById('order-lines')).toBeNull();
+
+            await user.click(chevron);
+
+            expect(chevron).toHaveAttribute('aria-expanded', 'true');
+            expect(document.getElementById(chevron.getAttribute('aria-controls')!)).toHaveTextContent('SKU-1');
+        });
+
+        it('indents the detail by the leading utility columns', () => {
+            const restore = mockLayout();
+
+            render(
+                <Table>
+                    <Table.Scroll>
+                        <Table.Table>
+                            <Table.Header>
+                                <Table.Row>
+                                    <Table.HeaderCell utility data-w="40" />
+                                    <Table.HeaderCell utility data-w="32" />
+                                    <Table.HeaderCell data-w="200">Order</Table.HeaderCell>
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                <Table.Detail id="lines" dataTestId="detail">
+                                    Lines
+                                </Table.Detail>
+                            </Table.Body>
+                        </Table.Table>
+                    </Table.Scroll>
+                </Table>
+            );
+
+            expect(getContent().style.getPropertyValue('--aui-table-detail-indent')).toBe('72px');
+            restore();
+        });
+
+        it.each([
+            ['none', '0px'],
+            [24, '24px'],
+            ['2rem', '2rem'],
+        ] as const)('sets the detail indent from the indent prop: %s', (indent, expected) => {
+            const restore = mockLayout();
+
+            render(
+                <OrdersTable
+                    detail={
+                        <Table.Detail id="lines" indent={indent} dataTestId="detail">
+                            Lines
+                        </Table.Detail>
+                    }
+                />
+            );
+
+            expect(getContent().style.getPropertyValue('--aui-table-detail-indent')).toBe(expected);
+            restore();
+        });
+
+        it('sizes the detail content to the scroll area', () => {
+            const restore = mockLayout();
+            stubResizeObserver();
+
+            render(
+                <OrdersTable
+                    detail={
+                        <Table.Detail id="lines" dataTestId="detail">
+                            Lines
+                        </Table.Detail>
+                    }
+                />
+            );
+
+            expect(getContent().style.getPropertyValue('--aui-table-detail-width')).toBe('640px');
+
+            screen.getByTestId('scroll').dataset.cw = '480';
+            resize(screen.getByTestId('scroll'));
+
+            expect(getContent().style.getPropertyValue('--aui-table-detail-width')).toBe('480px');
+            vi.unstubAllGlobals();
+            restore();
+        });
+
+        it('names the detail content as a region', () => {
+            render(
+                <OrdersTable
+                    detail={
+                        <Table.Detail id="lines" label="Order lines">
+                            SKU-1
+                        </Table.Detail>
+                    }
+                />
+            );
+
+            expect(screen.getByRole('region', { name: 'Order lines' })).toHaveTextContent('SKU-1');
+        });
+
+        it('keeps arbitrary detail content in the tab order', async () => {
+            const user = userEvent.setup();
+
+            render(
+                <OrdersTable
+                    detail={
+                        <Table.Detail id="lines">
+                            <button type="button">Reload</button>
+                            <input aria-label="Comment" />
+                        </Table.Detail>
+                    }
+                />
+            );
+
+            await user.tab();
+            expect(screen.getByRole('button', { name: 'Reload' })).toHaveFocus();
+
+            await user.tab();
+            expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveFocus();
+        });
+
+        it('has no axe violations on a collapsed detail', async () => {
+            const { container } = render(
+                <Table>
+                    <Table.Scroll>
+                        <Table.Table>
+                            <Table.Header>
+                                <Table.Row>
+                                    <Table.HeaderCell>Order</Table.HeaderCell>
+                                    <Table.HeaderCell>Lines</Table.HeaderCell>
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                <Table.Row>
+                                    <Table.Cell>ORD-1042</Table.Cell>
+                                    <Table.Cell>
+                                        <Table.Expand
+                                            expanded={false}
+                                            controls="order-lines"
+                                            onExpandedChange={() => undefined}
+                                            label="Line items"
+                                        />
+                                    </Table.Cell>
+                                </Table.Row>
+                                <Table.Detail id="order-lines" expanded={false} keepMounted label="Order lines">
+                                    SKU-1
+                                </Table.Detail>
+                            </Table.Body>
+                        </Table.Table>
+                    </Table.Scroll>
+                </Table>
+            );
+
+            expect(document.getElementById('order-lines')).toHaveAttribute('hidden');
+            expect(await axe(container)).toHaveNoViolations();
+        });
+
+        it('keeps nested pin offsets when the outer table lays out', () => {
+            const nestedTable = (
+                <Table nested>
+                    <Table.Scroll>
+                        <Table.Table>
+                            <Table.Header>
+                                <Table.Row>
+                                    <Table.HeaderCell pin="start" dataTestId="nested-head">
+                                        SKU
+                                    </Table.HeaderCell>
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                <Table.Row>
+                                    <Table.Cell pin="start" dataTestId="nested-cell">
+                                        SKU-1
+                                    </Table.Cell>
+                                </Table.Row>
+                            </Table.Body>
+                        </Table.Table>
+                    </Table.Scroll>
+                </Table>
+            );
+            const { rerender } = render(
+                <OrdersTable
+                    detail={
+                        <Table.Detail id="lines" colSpan={4}>
+                            {nestedTable}
+                        </Table.Detail>
+                    }
+                />
+            );
+
+            expect(screen.getByTestId('nested-head').style.left).toBe('0px');
+            expect(screen.getByTestId('nested-cell').style.left).toBe('0px');
+
+            rerender(
+                <OrdersTable
+                    extraColumn
+                    detail={
+                        <Table.Detail id="lines" colSpan={5}>
+                            {nestedTable}
+                        </Table.Detail>
+                    }
+                />
+            );
+
+            expect(screen.getByTestId('nested-cell').style.left).toBe('0px');
+        });
+
+        it('ignores the detail row when measuring pinned columns', () => {
+            const restore = mockLayout();
+
+            render(
+                <Table>
+                    <Table.Scroll>
+                        <Table.Table>
+                            <Table.Body>
+                                <Table.Detail id="summary" colSpan={2}>
+                                    Summary
+                                </Table.Detail>
+                                <Table.Row>
+                                    <Table.Cell pin="start" data-w="100">
+                                        ORD-1042
+                                    </Table.Cell>
+                                    <Table.Cell pin="start" data-w="50" dataTestId="second">
+                                        Moscow
+                                    </Table.Cell>
+                                </Table.Row>
+                            </Table.Body>
+                        </Table.Table>
+                    </Table.Scroll>
+                </Table>
+            );
+
+            expect(screen.getByTestId('second').style.left).toBe('100px');
+            restore();
+        });
+
+        it('marks zebra on its own table only', () => {
+            const { container } = render(
+                <Table zebra>
+                    <Table.Scroll>
+                        <Table.Table>
+                            <Table.Body>
+                                <Table.Row>
+                                    <Table.Cell>ORD-1042</Table.Cell>
+                                </Table.Row>
+                                <Table.Detail id="lines" colSpan={1}>
+                                    <Table nested>
+                                        <Table.Scroll>
+                                            <Table.Table>
+                                                <Table.Body>
+                                                    <Table.Row>
+                                                        <Table.Cell>SKU-1</Table.Cell>
+                                                    </Table.Row>
+                                                </Table.Body>
+                                            </Table.Table>
+                                        </Table.Scroll>
+                                    </Table>
+                                </Table.Detail>
+                            </Table.Body>
+                        </Table.Table>
+                    </Table.Scroll>
+                </Table>
+            );
+
+            const [outer, nested] = container.querySelectorAll('table');
+
+            expect(outer).toHaveAttribute('data-zebra');
+            expect(nested).not.toHaveAttribute('data-zebra');
+        });
+
+        describe('animation', () => {
+            const getCollapse = () =>
+                screen.getByTestId('detail').querySelector<HTMLElement>(`.${detailStyles.collapse}`)!;
+
+            const endTransition = (target: Element, propertyName = 'grid-template-rows') => {
+                // jsdom has no TransitionEvent: build the event by hand.
+                const event = new Event('transitionend', { bubbles: true });
+                Object.assign(event, { propertyName });
+                act(() => {
+                    target.dispatchEvent(event);
+                });
+            };
+
+            const detail = (expanded: boolean, keepMounted = false) => (
+                <Table.Detail id="lines" expanded={expanded} keepMounted={keepMounted} dataTestId="detail">
+                    <button type="button">Reload</button>
+                </Table.Detail>
+            );
+
+            const stubReducedMotion = (reduced: boolean) => {
+                vi.stubGlobal(
+                    'matchMedia',
+                    (query: string) =>
+                        ({
+                            matches: reduced && query.includes('prefers-reduced-motion'),
+                            media: query,
+                            addEventListener: vi.fn(),
+                            removeEventListener: vi.fn(),
+                        }) as unknown as MediaQueryList
+                );
+            };
+
+            // jsdom loads no CSS and reports `0s`: give the collapse wrapper the duration the stylesheet sets.
+            let transitionDuration = '200ms';
+
+            beforeEach(() => {
+                transitionDuration = '200ms';
+                const original = window.getComputedStyle.bind(window);
+                vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+                    const style = original(element, pseudo);
+
+                    if (!(element instanceof HTMLElement) || !element.className.includes(detailStyles.collapse)) {
+                        return style;
+                    }
+
+                    return new Proxy(style, {
+                        get: (target, key) =>
+                            key === 'transitionDuration' ? transitionDuration : Reflect.get(target, key, target),
+                    });
+                });
+            });
+
+            afterEach(() => {
+                vi.unstubAllGlobals();
+                vi.useRealTimers();
+                vi.restoreAllMocks();
+            });
+
+            it('keeps a closing detail in the DOM until the transition ends', () => {
+                const { rerender } = render(<OrdersTable detail={detail(true)} />);
+
+                rerender(<OrdersTable detail={detail(false)} />);
+
+                expect(screen.getByTestId('detail')).toHaveAttribute('data-state', 'closed');
+                expect(getCollapse()).toHaveAttribute('data-animating');
+                expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+
+                endTransition(getCollapse());
+
+                expect(screen.queryByTestId('detail')).not.toBeInTheDocument();
+            });
+
+            it('ignores other transitions while a detail closes', () => {
+                const { rerender } = render(<OrdersTable detail={detail(true)} />);
+
+                rerender(<OrdersTable detail={detail(false)} />);
+                endTransition(getCollapse(), 'opacity');
+                endTransition(screen.getByRole('button', { name: 'Reload' }));
+
+                expect(screen.getByTestId('detail')).toBeInTheDocument();
+
+                endTransition(getCollapse());
+
+                expect(screen.queryByTestId('detail')).not.toBeInTheDocument();
+            });
+
+            it('removes a closing detail when the transition never ends', () => {
+                vi.useFakeTimers();
+                const { rerender } = render(<OrdersTable detail={detail(true)} />);
+
+                rerender(<OrdersTable detail={detail(false)} />);
+                act(() => {
+                    vi.advanceTimersByTime(100);
+                });
+
+                expect(screen.getByTestId('detail')).toBeInTheDocument();
+
+                act(() => {
+                    vi.advanceTimersByTime(1000);
+                });
+
+                expect(screen.queryByTestId('detail')).not.toBeInTheDocument();
+            });
+
+            it('hides a closing keepMounted detail after the transition ends', () => {
+                const { rerender } = render(<OrdersTable detail={detail(true, true)} />);
+
+                rerender(<OrdersTable detail={detail(false, true)} />);
+
+                expect(screen.getByTestId('detail')).not.toHaveAttribute('hidden');
+
+                endTransition(getCollapse());
+
+                expect(screen.getByTestId('detail')).toHaveAttribute('hidden');
+                expect(screen.getByText('Reload')).toBeInTheDocument();
+            });
+
+            it('turns a closing detail around when it opens again', () => {
+                const { rerender } = render(<OrdersTable detail={detail(true)} />);
+
+                rerender(<OrdersTable detail={detail(false)} />);
+                rerender(<OrdersTable detail={detail(true)} />);
+
+                expect(screen.getByTestId('detail')).toHaveAttribute('data-state', 'open');
+
+                // The close transition was cancelled by the browser; a late end must not remove the row.
+                endTransition(getCollapse());
+
+                expect(screen.getByTestId('detail')).toBeInTheDocument();
+                expect(getCollapse()).not.toHaveAttribute('data-animating');
+
+                rerender(<OrdersTable detail={detail(false)} />);
+                endTransition(getCollapse());
+
+                expect(screen.queryByTestId('detail')).not.toBeInTheDocument();
+            });
+
+            it('opens a closed detail with a transition', () => {
+                const { rerender } = render(<OrdersTable detail={detail(false)} />);
+
+                rerender(<OrdersTable detail={detail(true)} />);
+
+                expect(screen.getByTestId('detail')).toHaveAttribute('data-state', 'open');
+                expect(getCollapse()).toHaveAttribute('data-animating');
+
+                endTransition(getCollapse());
+
+                expect(getCollapse()).not.toHaveAttribute('data-animating');
+                expect(screen.getByRole('button', { name: 'Reload' })).toBeVisible();
+            });
+
+            it('does not animate a detail that mounts open', () => {
+                render(<OrdersTable detail={detail(true)} />);
+
+                expect(screen.getByTestId('detail')).toHaveAttribute('data-state', 'open');
+                expect(getCollapse()).not.toHaveAttribute('data-animating');
+            });
+
+            it('opens and closes at once under reduced motion', () => {
+                stubReducedMotion(true);
+                const { rerender } = render(<OrdersTable detail={detail(false)} />);
+
+                rerender(<OrdersTable detail={detail(true)} />);
+
+                expect(screen.getByTestId('detail')).toHaveAttribute('data-state', 'open');
+                expect(getCollapse()).not.toHaveAttribute('data-animating');
+
+                rerender(<OrdersTable detail={detail(false)} />);
+
+                expect(screen.queryByTestId('detail')).not.toBeInTheDocument();
+            });
+
+            it('closes at once when the transition duration is zero', () => {
+                transitionDuration = '0s';
+                const { rerender } = render(<OrdersTable detail={detail(true)} />);
+
+                rerender(<OrdersTable detail={detail(false)} />);
+
+                expect(screen.queryByTestId('detail')).not.toBeInTheDocument();
+            });
+        });
     });
 });

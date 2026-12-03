@@ -323,6 +323,25 @@
     --aui-arrangement-settings-preview-bg: var(--aui-surface-bg-elevated);
     --aui-arrangement-settings-preview-shadow: var(--aui-shadow-md);
 
+    /* sortable — reorderable list */
+    --aui-sortable-gap-md: var(--aui-spacing-12);
+    --aui-sortable-item-pad-x-md: var(--aui-spacing-12);
+    --aui-sortable-item-pad-y-md: var(--aui-spacing-8);
+    --aui-sortable-item-radius-md: var(--aui-control-radius-md);
+    --aui-sortable-item-fg: var(--aui-page-fg-primary);
+    --aui-sortable-item-bg: var(--aui-page-bg-primary);
+    --aui-sortable-item-bg-hover: var(--aui-surface-bg-muted-hover);
+    --aui-sortable-grip-w-md: var(--aui-spacing-16);
+    --aui-sortable-grip-h-md: var(--aui-spacing-16);
+    --aui-sortable-indicator: var(--aui-control-border-focus);
+    --aui-sortable-indicator-h: calc(var(--aui-spacing) / 2);
+    --aui-sortable-preview-bg: var(--aui-surface-bg-elevated);
+    --aui-sortable-preview-shadow: var(--aui-shadow-md);
+    --aui-sortable-border-focus: var(--aui-control-border-focus);
+    --aui-sortable-duration-fast: var(--aui-control-duration-fast);
+    --aui-sortable-duration-normal: var(--aui-control-duration-normal);
+    --aui-sortable-ease-out: var(--aui-control-ease-out);
+
     /* date-picker — field chrome (aliases input) */
     --aui-date-picker-bg-primary: var(--aui-input-bg-primary);
     --aui-date-picker-fg-primary: var(--aui-input-fg-primary);
@@ -775,6 +794,7 @@
     --aui-table-bg-hover: var(--aui-surface-bg-muted-active);
     --aui-table-bg-selected: var(--aui-surface-bg-muted);
     --aui-table-bg-zebra: var(--aui-neutral-50);
+    --aui-table-bg-detail: var(--aui-table-bg-zebra);
     --aui-table-bg-header: var(--aui-table-bg-primary);
     --aui-table-bg-footer: var(--aui-table-bg-primary);
     --aui-table-accent-active: var(--aui-control-border-focus);
@@ -823,6 +843,7 @@
     --aui-table-shadow-pin-end: -1px 0 0 var(--aui-table-border-primary);
     --aui-table-shadow-pin-bottom: 0 -1px 0 var(--aui-table-border-primary);
     --aui-table-duration-fast: var(--aui-control-duration-fast);
+    --aui-table-duration-normal: var(--aui-control-duration-normal);
     --aui-table-ease-out: var(--aui-control-ease-out);
 
     /* data-table — aliases the table place for the actions cell */

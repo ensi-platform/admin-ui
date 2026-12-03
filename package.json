@@ -317,6 +317,10 @@
             "types": "./dist/slider/index.d.ts",
             "import": "./dist/slider/index.js"
         },
+        "./sortable": {
+            "types": "./dist/sortable/index.d.ts",
+            "import": "./dist/sortable/index.js"
+        },
         "./suggest-checklist": {
             "types": "./dist/suggest-checklist/index.d.ts",
             "import": "./dist/suggest-checklist/index.js"

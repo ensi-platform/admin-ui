@@ -19,11 +19,12 @@ import { DataTable } from '@ensi-platform/admin-ui/data-table';
 | `block`        | `boolean`               | `true`  | stretch to 100% of the parent width          |
 | `hasChecked`   | `boolean`               | `false` | reserve layout for a leading checkbox column |
 | `zebra`        | `boolean`               | `false` | subtle even-row background                   |
+| `nested`       | `boolean`               | `false` | transparent shell inside `Detail`            |
 | `sort`         | `{ column, direction }` | —       | one active column                            |
 | `onSortChange` | function                | —       | next sort, or `undefined` when cleared       |
 | `dataTestId`   | `string`                | —       | `data-test-id` for tests                     |
 
-Slots: `Header` / `Body` / `Footer` / `Row` / `Cell` / `HeaderCell` / `CheckboxCell` / `HeaderCheckboxCell` / `Filter` / `Actions` / `Pagination` / `PageSize`.
+Slots: `Header` / `Body` / `Footer` / `Row` / `Expand` / `Detail` / `Cell` / `HeaderCell` / `CheckboxCell` / `HeaderCheckboxCell` / `Filter` / `Actions` / `Pagination` / `PageSize`.
 
 - The root renders the scroll area and `<table>`. `Header` and `Body` sit inside the table, `Footer` sits outside
 - `HeaderCell`: `column` and `sortable`. Without `Filter`, sorting is a header click (`none` → `asc` → `desc` → `none`). Switching column clears the previous one
@@ -33,3 +34,5 @@ Slots: `Header` / `Body` / `Footer` / `Row` / `Cell` / `HeaderCell` / `CheckboxC
 - `Actions` is a quiet “⋯” button with `onClick`. It stays visible, with no fill. The row assembly decides what the click opens
 - `useTableRowMenu` returns `renderUtility` (the actions button) and `onRowContextMenu`. Pass the result to `RowMenu` from `context-menu`
 - `Pagination` and `PageSize` match `Table` and usually live in `Footer`
+- `Expand` and `Detail` are the `Table` parts. `Detail` takes any content, including a `DataTable` with `nested`: the nested table keeps its own sort, row selection, and `pin`
+- `DataTable` inherits every `Table` part except `Scroll` and `Table` (the root renders them), `ActionBar`, and `SortIndicator`. `Row` and `HeaderCell` are its own

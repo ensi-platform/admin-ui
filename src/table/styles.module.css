@@ -11,6 +11,12 @@
     min-height: 0;
     min-width: 0;
     overflow: auto;
+
+    /* A nested table must not inherit the outer scrollport's stuck seams. */
+    --aui-table-pin-shadow-start: initial;
+    --aui-table-pin-shadow-end: initial;
+    --aui-table-pin-shadow-top: initial;
+    --aui-table-pin-shadow-bottom: initial;
 }
 
 .scroll[data-pin-stuck~='start'] {
@@ -80,8 +86,12 @@
     --aui-table-checkbox-slot: var(--aui-table-checkbox-w);
 }
 
-:where(.zebra) :global(tbody tr:nth-child(odd):not([data-checked]):not(:hover) > td) {
+.table[data-zebra] > tbody > tr:nth-child(odd of :not([data-detail])):not([data-checked]):not(:hover) > td {
     background: var(--aui-table-bg-zebra);
+}
+
+.root[data-nested] {
+    background: transparent;
 }
 
 .sm {

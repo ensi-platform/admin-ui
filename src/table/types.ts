@@ -30,6 +30,8 @@ export interface ITableOwnProps extends IDataTestIdProps {
     hasChecked?: boolean;
     /** Subtle even-row background (overridden by checked / hover). */
     zebra?: boolean;
+    /** Transparent shell for a table inside `Table.Detail`. */
+    nested?: boolean;
     /** Ref to the scroll shell (React 19 prop). */
     ref?: Ref<HTMLDivElement>;
 }
@@ -43,6 +45,8 @@ export interface ITableProps
 export interface ITableContextValue {
     size: TTableSize;
     hasChecked: boolean;
+    /** Zebra rows on this table's own body (not on a nested table). */
+    zebra: boolean;
 }
 
 /** Shared cell chrome. */
@@ -67,6 +71,8 @@ export type { ITableFooterProps } from './components/Footer/types';
 export type { ITableScrollProps } from './components/Scroll/types';
 export type { ITableElementProps } from './components/TableElement/types';
 export type { ITableRowProps, TTableRowPin } from './components/Row/types';
+export type { ITableExpandProps } from './components/Expand/types';
+export type { ITableDetailProps } from './components/Detail/types';
 export type { ITableCellProps } from './components/Cell/types';
 export type { ITableHeaderCellProps } from './components/HeaderCell/types';
 export type { ITableCheckboxCellProps } from './components/CheckboxCell/types';

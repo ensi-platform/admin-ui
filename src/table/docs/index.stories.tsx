@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 
 import { type ArgTypes, type Meta, type StoryObj } from '@storybook/react';
+import { VisuallyHidden } from 'react-aria';
 
 import { type IUseAutocompleteSuggest } from '@/autocomplete-async/types';
 import { Button } from '@/button';
 import { ContextMenu } from '@/context-menu';
+import { DataTable } from '@/data-table';
 import { Loader } from '@/loader';
 import { SuggestChecklist } from '@/suggest-checklist';
 
@@ -708,4 +710,166 @@ export const Pin: StoryObj<ITableBaseProps> = {
             </div>
         );
     },
+};
+
+const NESTED_ORDERS = DEMO_ROWS.slice(0, 6);
+
+const getOrderLines = (order: IDemoRow) => [
+    { sku: `SKU-${order.id + 10_000}-1`, title: 'Desk lamp', qty: 2 },
+    { sku: `SKU-${order.id + 10_000}-2`, title: 'Office chair', qty: 1 },
+    { sku: `SKU-${order.id + 10_000}-3`, title: 'Monitor arm', qty: 3 },
+];
+
+const NestedRowsDemo = () => {
+    const [open, setOpen] = useState<number[]>([NESTED_ORDERS[0].id]);
+
+    const setRowOpen = (id: number, next: boolean) =>
+        setOpen(current => (next ? [...current, id] : current.filter(item => item !== id)));
+
+    return (
+        <DataTable zebra>
+            <DataTable.Header>
+                <DataTable.Row>
+                    <DataTable.HeaderCell utility>
+                        <VisuallyHidden>Line items</VisuallyHidden>
+                    </DataTable.HeaderCell>
+                    <DataTable.HeaderCell>Order</DataTable.HeaderCell>
+                    <DataTable.HeaderCell>Name</DataTable.HeaderCell>
+                    <DataTable.HeaderCell>City</DataTable.HeaderCell>
+                    <DataTable.HeaderCell numeric>Amount</DataTable.HeaderCell>
+                </DataTable.Row>
+            </DataTable.Header>
+            <DataTable.Body>
+                {NESTED_ORDERS.map(row => {
+                    const expanded = open.includes(row.id);
+                    const detailId = `order-${row.id}-lines`;
+
+                    return (
+                        <Fragment key={row.id}>
+                            <DataTable.Row>
+                                <DataTable.Cell utility>
+                                    <DataTable.Expand
+                                        expanded={expanded}
+                                        onExpandedChange={next => setRowOpen(row.id, next)}
+                                        controls={detailId}
+                                        label={`Line items of ${row.order}`}
+                                    />
+                                </DataTable.Cell>
+                                <DataTable.Cell>{row.order}</DataTable.Cell>
+                                <DataTable.Cell>{row.name}</DataTable.Cell>
+                                <DataTable.Cell>{row.city}</DataTable.Cell>
+                                <DataTable.Cell numeric>{row.amount}</DataTable.Cell>
+                            </DataTable.Row>
+                            <DataTable.Detail id={detailId} expanded={expanded} label={`Line items of ${row.order}`}>
+                                <DataTable nested size="sm">
+                                    <DataTable.Header>
+                                        <DataTable.Row>
+                                            <DataTable.HeaderCell>SKU</DataTable.HeaderCell>
+                                            <DataTable.HeaderCell>Item</DataTable.HeaderCell>
+                                            <DataTable.HeaderCell numeric>Qty</DataTable.HeaderCell>
+                                        </DataTable.Row>
+                                    </DataTable.Header>
+                                    <DataTable.Body>
+                                        {getOrderLines(row).map(line => (
+                                            <DataTable.Row key={line.sku}>
+                                                <DataTable.Cell>{line.sku}</DataTable.Cell>
+                                                <DataTable.Cell>{line.title}</DataTable.Cell>
+                                                <DataTable.Cell numeric>{line.qty}</DataTable.Cell>
+                                            </DataTable.Row>
+                                        ))}
+                                    </DataTable.Body>
+                                </DataTable>
+                            </DataTable.Detail>
+                        </Fragment>
+                    );
+                })}
+            </DataTable.Body>
+        </DataTable>
+    );
+};
+
+/** A nested `DataTable` inside `DataTable.Detail`. */
+export const Nested: StoryObj = {
+    render: () => <NestedRowsDemo />,
+};
+
+const DetailContentDemo = () => {
+    const [open, setOpen] = useState<number | undefined>(NESTED_ORDERS[0].id);
+    const expandRefs = useRef(new Map<number, HTMLButtonElement>());
+
+    const setExpandRef = (id: number, node: HTMLButtonElement | null) => {
+        if (!node) {
+            expandRefs.current.delete(id);
+            return;
+        }
+
+        expandRefs.current.set(id, node);
+    };
+
+    const close = (id: number) => {
+        setOpen(undefined);
+        // Detail does not move focus: the button that closed the row was inside it.
+        expandRefs.current.get(id)?.focus();
+    };
+
+    return (
+        <Table hasChecked={false}>
+            <Table.Scroll>
+                <Table.Table>
+                    <Table.Header>
+                        <Table.Row>
+                            <Table.HeaderCell utility>
+                                <VisuallyHidden>Details</VisuallyHidden>
+                            </Table.HeaderCell>
+                            <Table.HeaderCell>Order</Table.HeaderCell>
+                            <Table.HeaderCell>Name</Table.HeaderCell>
+                            <Table.HeaderCell numeric>Amount</Table.HeaderCell>
+                        </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                        {NESTED_ORDERS.slice(0, 3).map(row => {
+                            const detailId = `order-${row.id}-details`;
+
+                            return (
+                                <Fragment key={row.id}>
+                                    <Table.Row>
+                                        <Table.Cell utility>
+                                            <Table.Expand
+                                                ref={node => setExpandRef(row.id, node)}
+                                                expanded={open === row.id}
+                                                onExpandedChange={next => setOpen(next ? row.id : undefined)}
+                                                controls={detailId}
+                                                label={`Details of ${row.order}`}
+                                            />
+                                        </Table.Cell>
+                                        <Table.Cell>{row.order}</Table.Cell>
+                                        <Table.Cell>{row.name}</Table.Cell>
+                                        <Table.Cell numeric>{row.amount}</Table.Cell>
+                                    </Table.Row>
+                                    <Table.Detail id={detailId} expanded={open === row.id} keepMounted>
+                                        <dl style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: 8 }}>
+                                            <dt>Email</dt>
+                                            <dd style={{ margin: 0 }}>{row.email}</dd>
+                                            <dt>Manager</dt>
+                                            <dd style={{ margin: 0 }}>{row.manager}</dd>
+                                            <dt>Note</dt>
+                                            <dd style={{ margin: 0 }}>{row.note}</dd>
+                                        </dl>
+                                        <Button size="sm" variant="secondary" onClick={() => close(row.id)}>
+                                            Close
+                                        </Button>
+                                    </Table.Detail>
+                                </Fragment>
+                            );
+                        })}
+                    </Table.Body>
+                </Table.Table>
+            </Table.Scroll>
+        </Table>
+    );
+};
+
+/** Any content in `Table.Detail`: lined up with the first data column, closed rows stay mounted. */
+export const DetailContent: StoryObj = {
+    render: () => <DetailContentDemo />,
 };

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { getNextSortDirection, getPageItems, getPinOffsets, getPinStuckEdges, isNestedOverlayTarget } from '../utils';
+import {
+    getNextSortDirection,
+    getPageItems,
+    getPinOffsets,
+    getPinStuckEdges,
+    getTransitionDurationMs,
+    isNestedOverlayTarget,
+} from '../utils';
 
 describe('getNextSortDirection', () => {
     it('cycles none → asc → desc → none', () => {
@@ -223,5 +230,16 @@ describe('isNestedOverlayTarget', () => {
         listbox.remove();
         dialog.remove();
         page.remove();
+    });
+});
+
+describe('getTransitionDurationMs', () => {
+    it('parses a transition duration list', () => {
+        expect(getTransitionDurationMs('0.2s')).toBe(200);
+        expect(getTransitionDurationMs('200ms')).toBe(200);
+        expect(getTransitionDurationMs('0s, 0s')).toBe(0);
+        expect(getTransitionDurationMs('0.1s, 300ms')).toBe(300);
+        expect(getTransitionDurationMs('')).toBeUndefined();
+        expect(getTransitionDurationMs('junk')).toBeUndefined();
     });
 });

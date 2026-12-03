@@ -96,6 +96,8 @@ export interface IAuiLabels {
     dropzoneList: string;
     /** Dropzone: reorder handle. */
     dropzoneReorder: string;
+    /** Sortable: reorder handle. */
+    sortableReorder: string;
     /** Dropzone: file exceeds `maxSize`. `{size}` is the limit. */
     dropzoneTooBig: string;
     /** Dropzone: size below 1 KB. `{size}` is a byte count. */

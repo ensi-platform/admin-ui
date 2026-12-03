@@ -51,6 +51,7 @@ export const defaultLabels: IAuiLabels = {
     dropzoneRemove: 'Удалить файл',
     dropzoneList: 'Файлы',
     dropzoneReorder: 'Изменить порядок',
+    sortableReorder: 'Изменить порядок',
     dropzoneTooBig: 'Файл больше {size}',
     dropzoneByte: '{size} Б',
     dropzoneKilobyte: '{size} КБ',

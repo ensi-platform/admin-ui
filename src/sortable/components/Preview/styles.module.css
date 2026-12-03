@@ -1,0 +1,11 @@
+.root {
+    display: flex;
+    align-items: center;
+    gap: var(--aui-sortable-gap-md);
+    padding-block: var(--aui-sortable-item-pad-y-md);
+    padding-inline: var(--aui-sortable-item-pad-x-md);
+    border-radius: var(--aui-sortable-item-radius-md);
+    background: var(--aui-sortable-preview-bg);
+    box-shadow: var(--aui-sortable-preview-shadow);
+    color: var(--aui-sortable-item-fg);
+}

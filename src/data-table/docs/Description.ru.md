@@ -19,11 +19,12 @@ import { DataTable } from '@ensi-platform/admin-ui/data-table';
 | `block`        | `boolean`               | `true`       | ширина 100% родителя                 |
 | `hasChecked`   | `boolean`               | `false`      | резерв под колонку чекбоксов         |
 | `zebra`        | `boolean`               | `false`      | слабый фон чётных строк              |
+| `nested`       | `boolean`               | `false`      | прозрачная оболочка внутри `Detail`  |
 | `sort`         | `{ column, direction }` | —            | одна активная колонка                |
 | `onSortChange` | функция                 | —            | следующая сортировка или `undefined` |
 | `dataTestId`   | `string`                | —            | атрибут `data-test-id` для тестов    |
 
-Слоты: `Header` / `Body` / `Footer` / `Row` / `Cell` / `HeaderCell` / `CheckboxCell` / `HeaderCheckboxCell` / `Filter` / `Actions` / `Pagination` / `PageSize`.
+Слоты: `Header` / `Body` / `Footer` / `Row` / `Expand` / `Detail` / `Cell` / `HeaderCell` / `CheckboxCell` / `HeaderCheckboxCell` / `Filter` / `Actions` / `Pagination` / `PageSize`.
 
 - Корень сам рисует область прокрутки и `<table>`. `Header` и `Body` внутри таблицы, `Footer` снаружи
 - `HeaderCell`: `column` и `sortable`. Без `Filter` сортировка — нажатие по заголовку (`none` → `asc` → `desc` → `none`). Смена колонки сбрасывает предыдущую
@@ -33,3 +34,5 @@ import { DataTable } from '@ensi-platform/admin-ui/data-table';
 - `Actions` — тихая кнопка «⋯» с `onClick`. Всегда видна, без заливки. Что открывать, решает сборка строки
 - `useTableRowMenu` возвращает `renderUtility` (кнопка действий) и `onRowContextMenu`. Результат передаётся в `RowMenu` из `context-menu`
 - `Pagination` и `PageSize` — как у `Table`, обычно внутри `Footer`
+- `Expand` и `Detail` — те же части, что у `Table`. В `Detail` кладётся что угодно, в том числе `DataTable` с `nested`: у вложенной таблицы своя сортировка, выбор строк и `pin`
+- части `DataTable` берутся из `Table` сами, кроме `Scroll` и `Table` (их рисует корень), `ActionBar` и `SortIndicator`. `Row` и `HeaderCell` — свои

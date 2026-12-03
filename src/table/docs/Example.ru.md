@@ -82,3 +82,41 @@ const onPageSizeChange = (size: number) => {
     </Table.Footer>
 </Table>;
 ```
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<Table>
+    <Table.Scroll>
+        <Table.Table>
+            <Table.Body>
+                <Table.Row>
+                    <Table.Cell utility>
+                        <Table.Expand
+                            expanded={open}
+                            onExpandedChange={setOpen}
+                            controls="order-lines"
+                            label="Позиции"
+                        />
+                    </Table.Cell>
+                    <Table.Cell>Заказ 1042</Table.Cell>
+                </Table.Row>
+                <Table.Detail id="order-lines" expanded={open}>
+                    <Table nested size="sm">
+                        <Table.Scroll>
+                            <Table.Table>
+                                <Table.Body>
+                                    <Table.Row>
+                                        <Table.Cell>Артикул</Table.Cell>
+                                        <Table.Cell numeric>2</Table.Cell>
+                                    </Table.Row>
+                                </Table.Body>
+                            </Table.Table>
+                        </Table.Scroll>
+                    </Table>
+                </Table.Detail>
+            </Table.Body>
+        </Table.Table>
+    </Table.Scroll>
+</Table>;
+```

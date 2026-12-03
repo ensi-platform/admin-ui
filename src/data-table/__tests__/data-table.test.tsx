@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ContextMenu, RowMenu } from '@/context-menu';
 import { AdminUiProvider } from '@/provider';
-import { useTableRowSelection } from '@/table';
+import { Table, useTableRowSelection } from '@/table';
 import { axe } from '@/test/axe';
 
 import { DataTable, useTableRowMenu } from '..';
@@ -560,5 +560,170 @@ describe('DataTable', () => {
         await user.click(screen.getByRole('button', { name: 'Row actions' }));
 
         expect(screen.getByRole('menuitem', { name: 'Open' })).toBeInTheDocument();
+    });
+
+    describe('nested DataTable', () => {
+        const TABLE_ONLY_PARTS = ['Scroll', 'Table', 'ActionBar', 'SortIndicator'];
+        const REPLACED_PARTS = ['Row', 'HeaderCell'];
+
+        it('inherits every Table part except the documented ones', () => {
+            const tableParts = Table as unknown as Record<string, unknown>;
+            const dataTableParts = DataTable as unknown as Record<string, unknown>;
+            const keys = Object.keys(tableParts).filter(key => key !== 'displayName');
+
+            expect(keys).toEqual(expect.arrayContaining(['Expand', 'Detail', ...TABLE_ONLY_PARTS]));
+
+            keys.forEach(key => {
+                if (TABLE_ONLY_PARTS.includes(key)) {
+                    expect(dataTableParts, key).not.toHaveProperty(key);
+                    return;
+                }
+
+                if (REPLACED_PARTS.includes(key)) {
+                    expect(dataTableParts[key], key).toBeDefined();
+                    expect(dataTableParts[key], key).not.toBe(tableParts[key]);
+                    return;
+                }
+
+                expect(dataTableParts[key], key).toBe(tableParts[key]);
+            });
+        });
+
+        const NestedDemo = ({
+            onOuterSort,
+            onInnerSort,
+        }: {
+            onOuterSort?: (sort: IDataTableSort | undefined) => void;
+            onInnerSort?: (sort: IDataTableSort | undefined) => void;
+        }) => {
+            const [outerSort, setOuterSort] = useState<IDataTableSort>();
+            const [innerSort, setInnerSort] = useState<IDataTableSort>();
+            const outer = useTableRowSelection(['ORD-1042']);
+            const inner = useTableRowSelection(['SKU-1']);
+
+            return (
+                <DataTable
+                    hasChecked
+                    sort={outerSort}
+                    onSortChange={next => {
+                        onOuterSort?.(next);
+                        setOuterSort(next);
+                    }}
+                >
+                    <DataTable.Header>
+                        <DataTable.Row>
+                            <DataTable.HeaderCheckboxCell
+                                checked={outer.isAllSelected}
+                                indeterminate={outer.isIndeterminate}
+                                onChange={outer.setAllOnPage}
+                                aria-label="Select all orders"
+                            />
+                            <DataTable.HeaderCell utility>Lines</DataTable.HeaderCell>
+                            <DataTable.HeaderCell column="order" sortable>
+                                Order
+                            </DataTable.HeaderCell>
+                        </DataTable.Row>
+                    </DataTable.Header>
+                    <DataTable.Body>
+                        <DataTable.Row checked={outer.isSelected('ORD-1042')}>
+                            <DataTable.CheckboxCell
+                                checked={outer.isSelected('ORD-1042')}
+                                onChange={() => outer.toggle('ORD-1042')}
+                                aria-label="Select ORD-1042"
+                            />
+                            <DataTable.Cell utility>
+                                <DataTable.Expand
+                                    expanded
+                                    onExpandedChange={() => undefined}
+                                    controls="order-lines"
+                                    label="Line items"
+                                />
+                            </DataTable.Cell>
+                            <DataTable.Cell>ORD-1042</DataTable.Cell>
+                        </DataTable.Row>
+                        <DataTable.Detail id="order-lines" label="Order lines">
+                            <DataTable
+                                nested
+                                size="sm"
+                                hasChecked
+                                sort={innerSort}
+                                onSortChange={next => {
+                                    onInnerSort?.(next);
+                                    setInnerSort(next);
+                                }}
+                            >
+                                <DataTable.Header>
+                                    <DataTable.Row>
+                                        <DataTable.HeaderCheckboxCell
+                                            checked={inner.isAllSelected}
+                                            indeterminate={inner.isIndeterminate}
+                                            onChange={inner.setAllOnPage}
+                                            aria-label="Select all lines"
+                                        />
+                                        <DataTable.HeaderCell column="sku" sortable>
+                                            SKU
+                                        </DataTable.HeaderCell>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
+                                    <DataTable.Row checked={inner.isSelected('SKU-1')}>
+                                        <DataTable.CheckboxCell
+                                            checked={inner.isSelected('SKU-1')}
+                                            onChange={() => inner.toggle('SKU-1')}
+                                            aria-label="Select SKU-1"
+                                        />
+                                        <DataTable.Cell>SKU-1</DataTable.Cell>
+                                    </DataTable.Row>
+                                </DataTable.Body>
+                            </DataTable>
+                        </DataTable.Detail>
+                    </DataTable.Body>
+                </DataTable>
+            );
+        };
+
+        it('sorts a nested DataTable without touching the outer sort', async () => {
+            const user = userEvent.setup();
+            const onOuterSort = vi.fn();
+            const onInnerSort = vi.fn();
+
+            renderWithProvider(<NestedDemo onOuterSort={onOuterSort} onInnerSort={onInnerSort} />);
+
+            await user.click(screen.getByRole('button', { name: 'SKU' }));
+
+            expect(onInnerSort).toHaveBeenCalledTimes(1);
+            expect(onInnerSort).toHaveBeenCalledWith({ column: 'sku', direction: 'asc' });
+            expect(onOuterSort).not.toHaveBeenCalled();
+            expect(screen.getByRole('columnheader', { name: 'Order' })).toHaveAttribute('aria-sort', 'none');
+
+            await user.click(screen.getByRole('button', { name: 'Order' }));
+
+            expect(onOuterSort).toHaveBeenCalledTimes(1);
+            expect(onOuterSort).toHaveBeenCalledWith({ column: 'order', direction: 'asc' });
+            expect(onInnerSort).toHaveBeenCalledTimes(1);
+        });
+
+        it('selects a nested row without toggling the outer row', async () => {
+            const user = userEvent.setup();
+
+            renderWithProvider(<NestedDemo />);
+
+            await user.click(screen.getByText('SKU-1'));
+
+            expect(screen.getByRole('checkbox', { name: 'Select SKU-1' })).toBeChecked();
+            expect(screen.getByRole('checkbox', { name: 'Select ORD-1042' })).not.toBeChecked();
+
+            await user.click(screen.getByText('ORD-1042'));
+
+            expect(screen.getByRole('checkbox', { name: 'Select ORD-1042' })).toBeChecked();
+            expect(screen.getByRole('checkbox', { name: 'Select SKU-1' })).toBeChecked();
+        });
+
+        it('has no axe violations with a nested DataTable', async () => {
+            const { container } = renderWithProvider(<NestedDemo />);
+
+            expect(screen.getByRole('region', { name: 'Order lines' })).toBeInTheDocument();
+            expect(await axe(container)).toHaveNoViolations();
+        });
     });
 });

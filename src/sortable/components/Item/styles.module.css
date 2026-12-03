@@ -1,0 +1,39 @@
+.root {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--aui-sortable-gap-md);
+    padding-block: var(--aui-sortable-item-pad-y-md);
+    padding-inline: var(--aui-sortable-item-pad-x-md);
+    border-radius: var(--aui-sortable-item-radius-md);
+    background: var(--aui-sortable-item-bg);
+    color: inherit;
+    outline: none;
+    cursor: grab;
+    transition: background-color var(--aui-sortable-duration-fast) var(--aui-sortable-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root {
+        transition: none;
+    }
+}
+
+.root[data-hovered] {
+    background: var(--aui-sortable-item-bg-hover);
+}
+
+.root[data-dragging] {
+    opacity: 0.4;
+}
+
+.root[data-disabled] {
+    opacity: 0.56;
+    cursor: default;
+}
+
+.root:focus-visible {
+    outline: 1px solid var(--aui-sortable-border-focus);
+    outline-offset: -1px;
+}

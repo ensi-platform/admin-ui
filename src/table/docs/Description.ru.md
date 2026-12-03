@@ -10,15 +10,16 @@ import { Table, useTableRowSelection } from '@ensi-platform/admin-ui/table';
 
 ## API (кратко)
 
-| Prop         | Значения             | По умолчанию | Описание                                                                                              |
-| ------------ | -------------------- | ------------ | ----------------------------------------------------------------------------------------------------- |
-| `size`       | `sm` \| `md` \| `lg` | `md`         | плотность строк                                                                                       |
-| `block`      | `boolean`            | `true`       | ширина 100% родителя                                                                                  |
-| `hasChecked` | `boolean`            | `false`      | резерв под колонку чекбоксов                                                                          |
-| `zebra`      | `boolean`            | `false`      | слабый фон чётных строк (checked / hover перебивают; ховер выбранной строки — `--aui-table-bg-hover`) |
-| `dataTestId` | `string`             | —            | атрибут `data-test-id` для тестов                                                                     |
+| Prop         | Значения             | По умолчанию | Описание                                                                                                                                |
+| ------------ | -------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `size`       | `sm` \| `md` \| `lg` | `md`         | плотность строк                                                                                                                         |
+| `block`      | `boolean`            | `true`       | ширина 100% родителя                                                                                                                    |
+| `hasChecked` | `boolean`            | `false`      | резерв под колонку чекбоксов                                                                                                            |
+| `zebra`      | `boolean`            | `false`      | слабый фон чётных строк (checked / hover перебивают; ховер выбранной строки — `--aui-table-bg-hover`). Строка `Detail` в счёт не входит |
+| `nested`     | `boolean`            | `false`      | прозрачная оболочка для таблицы внутри `Detail`                                                                                         |
+| `dataTestId` | `string`             | —            | атрибут `data-test-id` для тестов                                                                                                       |
 
-Слоты: `Scroll` / `Table` / `Header` / `Body` / `Footer` / `Row` / `Cell` / `HeaderCell` / `CheckboxCell` / `HeaderCheckboxCell` / `ActionBar` / `SortIndicator` / `Pagination` / `PageSize`.
+Слоты: `Scroll` / `Table` / `Header` / `Body` / `Footer` / `Row` / `Expand` / `Detail` / `Cell` / `HeaderCell` / `CheckboxCell` / `HeaderCheckboxCell` / `ActionBar` / `SortIndicator` / `Pagination` / `PageSize`.
 
 - `Scroll` — область скролла; `Footer` — sibling рядом (не внутри `Table.Table` / `<table>`)
 - `Table` — нативный `<table>`: только `Header` / `Body` / `Row` / ячейки
@@ -26,6 +27,14 @@ import { Table, useTableRowSelection } from '@ensi-platform/admin-ui/table';
 - `Cell` / `HeaderCell`: `numeric?`, `align?`, `utility?`, `noWrap?`, `width?`, `pin?` (`start` | `end`); у `HeaderCell` ещё `sortable?`, `sortDirection?`, `onSort?`, `filter?`, `filterActive?`
 - один и тот же `pin` на всех ячейках колонки, включая шапку. Несколько колонок с одного края суммируют сдвиг. Ячейки чекбокса всегда `start`. Шов края виден, только пока этот край прилип к области скролла
 - `Row`: `pin?` (`top` | `bottom`) для строк тела. Несколько строк с одного края встают под липкую шапку или от низа области скролла. `active` держит `--aui-table-bg-hover`, в том числе у выбранной строки; меню строка не открывает
+- `Expand` в utility-ячейке: `expanded`, `onExpandedChange`, обязательный `label`, опционально `controls` и `disabled`. В `controls` — `id` соседней строки `Detail`
+- `Detail` — раскрытая строка с любым содержимым: `Table` или `DataTable` с `nested`, форма, текст. `id` обязателен. `expanded` по умолчанию `true`, поэтому условный рендер тоже работает. `keepMounted` оставляет закрытую строку в DOM с `hidden` — после конца анимации закрытия
+- `Detail` `colSpan` по умолчанию — все колонки таблицы: по первой строке шапки, без шапки — по первой строке тела. Явный `colSpan` важнее
+- `Detail` `indent`: `auto` (по умолчанию) — ширина ведущих utility-колонок (чекбокс, шеврон), содержимое встаёт под первую колонку данных; `none`; число в px или CSS-длина. Сдвиг добавляется к отступу ячейки. `label` делает содержимое `region` с этим именем
+- содержимое `Detail` липнет к области прокрутки: при горизонтальной прокрутке внешней таблицы остаётся на месте, ширина равна видимой области, вложенная таблица прокручивается сама. `--aui-table-detail-indent` и `--aui-table-detail-width` компонент пишет сам
+- у вложенной таблицы свои зебра, `pin` и швы. Один уровень вложенности: второй `Expand` внутри детали не поддерживается.
+- `Detail` раскрывается и закрывается плавно: высота внутренней обёртки и прозрачность, длительность `--aui-table-duration-normal`. Закрывающаяся строка остаётся в DOM до конца анимации, повторный клик посреди неё разворачивает анимацию. Строка, смонтированная открытой, не анимируется, `prefers-reduced-motion` и нулевая длительность — без анимации. Условный рендер (`{open ? <Detail /> : null}`) анимации закрытия не получает: строка исчезает сразу, для плавности передавайте `expanded`
+- `Detail` фокус не переносит. Если строку закрывает кнопка внутри неё, верните фокус на `Expand` в обработчике
 - `filter` — тело дропа в шапке колонки. Триггер — плашка. Если колонка `sortable`, пункты сортировки под фильтром. Без `filter` сортировка по-прежнему кликом по заголовку. `filterActive` красит иконку фильтра
 - `Pagination`: controlled `page` + `pageCount` + `onPageChange` + `from` + `to` + `total`; номера страниц (окно, первая и последняя всегда на месте); опционально `rangeLabel?`, `prevLabel?` / `nextLabel?`, `disabled?`
 - `PageSize`: controlled `value` + `onChange`; `options?` (по умолчанию `[5, 10, 25, 50, 100]`); `label?`; `disabled?`

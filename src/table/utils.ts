@@ -1,3 +1,5 @@
+import { type Ref } from 'react';
+
 import { type TTableRowPin } from './components/Row/types';
 import { type TTablePin, type TTableSortDirection } from './types';
 
@@ -204,4 +206,50 @@ export const getPinStuckEdges = ({
     if (maxY - scrollTop > PIN_STUCK_EPSILON) edges.push('bottom');
 
     return edges;
+};
+
+/** Write a node into a callback or object ref. */
+export const assignRef = <T>(ref: Ref<T> | undefined, node: T | null) => {
+    if (typeof ref === 'function') {
+        ref(node);
+        return;
+    }
+
+    if (ref) ref.current = node;
+};
+
+/** Row that describes the columns: the first header row, else the first data row. */
+export const getTableColumnRow = (table: HTMLTableElement): HTMLTableRowElement | undefined => {
+    const headerRow = table.tHead?.rows[0];
+    if (headerRow) return headerRow;
+
+    return [...table.tBodies].flatMap(body => [...body.rows]).find(row => !row.hasAttribute('data-detail'));
+};
+
+/** Column count of a row, `colSpan` included. */
+export const getTableColumnCount = (row: HTMLTableRowElement) =>
+    [...row.cells].reduce((sum, cell) => sum + cell.colSpan, 0);
+
+/** Width of the utility cells (checkbox, chevron) before the first data cell. */
+export const getLeadingUtilityWidth = (row: HTMLTableRowElement) => {
+    const cells = [...row.cells];
+    const firstData = cells.findIndex(cell => !cell.hasAttribute('data-utility'));
+
+    return cells.slice(0, firstData === -1 ? cells.length : firstData).reduce((sum, cell) => sum + cell.offsetWidth, 0);
+};
+
+/** Longest duration of a CSS `transition-duration` list, ms. `undefined` when the list has none. */
+export const getTransitionDurationMs = (value: string): number | undefined => {
+    const durations = value
+        .split(',')
+        .map(part => part.trim())
+        .map(part => {
+            if (part.endsWith('ms')) return Number.parseFloat(part);
+            if (part.endsWith('s')) return Number.parseFloat(part) * 1000;
+
+            return Number.NaN;
+        })
+        .filter(duration => !Number.isNaN(duration));
+
+    return durations.length > 0 ? Math.max(...durations) : undefined;
 };

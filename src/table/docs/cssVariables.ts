@@ -4,6 +4,7 @@ export const docsCssVariables = `/* CSS variables — Table (--aui-table-*) */
 --aui-table-bg-hover: var(--aui-surface-bg-muted-active); /* hover fill */
 --aui-table-bg-selected: var(--aui-surface-bg-muted); /* selected fill */
 --aui-table-bg-zebra: var(--aui-neutral-50); /* zebra fill; dark is a quiet white mix */
+--aui-table-bg-detail: var(--aui-table-bg-zebra); /* nested row fill */
 --aui-table-bg-header: var(--aui-surface-bg-primary); /* header fill */
 --aui-table-bg-footer: var(--aui-surface-bg-primary); /* footer fill */
 
@@ -65,4 +66,9 @@ export const docsCssVariables = `/* CSS variables — Table (--aui-table-*) */
 --aui-table-shadow-pin-bottom: 0 -1px 0 var(--aui-table-border-primary); /* pin seam above a bottom row */
 
 --aui-table-duration-fast: var(--aui-control-duration-fast); /* transition duration (fast) */
---aui-table-ease-out: var(--aui-control-ease-out); /* transition easing */`;
+--aui-table-duration-normal: var(--aui-control-duration-normal); /* Detail open / close height transition */
+--aui-table-ease-out: var(--aui-control-ease-out); /* transition easing */
+
+/* Runtime, written by Table.Detail on its content (not tokens) */
+--aui-table-detail-indent: 72px; /* content shift: leading utility columns, or the indent prop */
+--aui-table-detail-width: 960px; /* content width: the visible scroll area */`;

@@ -1,0 +1,52 @@
+.root {
+    background: transparent;
+}
+
+.cell {
+    padding: 0;
+    background: var(--aui-table-bg-detail);
+    vertical-align: top;
+}
+
+/* Sticks to the scroll area: stays in view on horizontal scroll, a nested table scrolls inside. */
+.content {
+    position: sticky;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: var(--aui-table-detail-width, auto);
+    padding-inline: calc(var(--aui-table-detail-indent, 0px) + var(--aui-table-pad-x)) var(--aui-table-pad-x);
+}
+
+/* A row cannot animate its height: the content wrapper grows from 0fr to 1fr instead. */
+.collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows var(--aui-table-duration-normal) var(--aui-table-ease-out),
+        opacity var(--aui-table-duration-normal) var(--aui-table-ease-out);
+}
+
+.collapse[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.clip {
+    min-height: 0;
+}
+
+/* Clip only while the height moves, so a popover or a focus ring inside is not cut at rest. */
+.collapse[data-animating] > .clip {
+    overflow: hidden;
+}
+
+.inner {
+    padding-block: var(--aui-table-pad-y);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .collapse {
+        transition: none;
+    }
+}

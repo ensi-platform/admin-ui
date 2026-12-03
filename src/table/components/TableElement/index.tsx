@@ -1,25 +1,19 @@
-import { useRef, type Ref } from 'react';
+import { useContext, useRef } from 'react';
 
 import cn from 'classnames';
 
 import { supportRef } from '@ds/common/support-ref';
 
+import { TableContext } from '../../context';
 import { useTablePin } from '../../hooks/useTablePin';
 import { tableElementClassName } from '../../theme';
+import { assignRef } from '../../utils';
 
 import { type ITableElementProps } from './types';
 
-const assignRef = <T,>(ref: Ref<T> | undefined, node: T | null) => {
-    if (typeof ref === 'function') {
-        ref(node);
-        return;
-    }
-
-    if (ref) ref.current = node;
-};
-
 export const TableElement = supportRef(({ ref, children, className, dataTestId, ...props }: ITableElementProps) => {
     const tableRef = useRef<HTMLTableElement>(null);
+    const zebra = useContext(TableContext)?.zebra ?? false;
     useTablePin(tableRef);
 
     return (
@@ -30,6 +24,7 @@ export const TableElement = supportRef(({ ref, children, className, dataTestId, 
                 assignRef(ref, node);
             }}
             className={cn(tableElementClassName, className)}
+            data-zebra={zebra || undefined}
             data-test-id={dataTestId}
         >
             {children}

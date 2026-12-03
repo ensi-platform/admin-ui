@@ -1,0 +1,35 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    outline: none;
+    color: var(--aui-sortable-item-fg);
+}
+
+.indicator {
+    display: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    pointer-events: none;
+}
+
+/* The row stays zero-height, so showing the line never moves the rows. */
+.indicator[data-drop-target] {
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: 0;
+}
+
+.indicator[data-drop-target]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--aui-sortable-indicator-h) / -2);
+    inset-inline: 0;
+    height: var(--aui-sortable-indicator-h);
+    border-radius: var(--aui-sortable-indicator-h);
+    background: var(--aui-sortable-indicator);
+}

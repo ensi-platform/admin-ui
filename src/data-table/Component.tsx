@@ -3,6 +3,7 @@ import { Children, isValidElement, useMemo, type ReactNode } from 'react';
 import { supportRef } from '@ds/common/support-ref';
 
 import { Table } from '@/table';
+import { tableParts, type TTableParts } from '@/table/parts';
 
 import { DataTableActions } from './components/Actions';
 import { DataTableFilter } from './components/Filter';
@@ -41,17 +42,20 @@ const DataTableRoot = supportRef(({ ref, children, sort, onSortChange, size = 'm
 
 DataTableRoot.displayName = 'DataTable';
 
+/** `Table` parts that `DataTable` renders itself (`Scroll`, `Table`), replaces (`Row`, `HeaderCell`), or keeps hidden. */
+const NOT_INHERITED_PARTS = ['Scroll', 'Table', 'ActionBar', 'SortIndicator', 'Row', 'HeaderCell'] as const;
+
+type TInheritedParts = Omit<TTableParts, (typeof NOT_INHERITED_PARTS)[number]>;
+
+/** Every other `Table` part, so a new one (`Expand`, `Detail`, …) reaches `DataTable` without a second list. */
+const inheritedParts = Object.fromEntries(
+    Object.entries(tableParts).filter(([key]) => !(NOT_INHERITED_PARTS as readonly string[]).includes(key))
+) as TInheritedParts;
+
 export const DataTable = Object.assign(DataTableRoot, {
-    Header: Table.Header,
-    Body: Table.Body,
-    Footer: Table.Footer,
+    ...inheritedParts,
     Row: DataTableRow,
-    Cell: Table.Cell,
     HeaderCell: DataTableHeaderCell,
-    CheckboxCell: Table.CheckboxCell,
-    HeaderCheckboxCell: Table.HeaderCheckboxCell,
     Filter: DataTableFilter,
     Actions: DataTableActions,
-    Pagination: Table.Pagination,
-    PageSize: Table.PageSize,
 });

@@ -50,7 +50,7 @@ const getRtlScroll = (): Exclude<TTableRtlScroll, 'ltr'> => {
     return cachedRtlScroll;
 };
 
-const findScrollContainer = (node: HTMLElement | null): HTMLElement | null => {
+export const findScrollContainer = (node: HTMLElement | null): HTMLElement | null => {
     if (!node) return null;
 
     const style = getComputedStyle(node);
@@ -85,8 +85,11 @@ const syncTablePinStuck = (table: HTMLTableElement) => {
     scroller.dataset.pinStuck = edges.join(' ');
 };
 
+/** Own cells only: a table inside `Table.Detail` keeps its own pin layout. */
+const getOwnCells = (table: HTMLTableElement) => [...table.rows].flatMap(row => [...row.cells]);
+
 const clearPinLayout = (table: HTMLTableElement) => {
-    table.querySelectorAll<HTMLTableCellElement>('th, td').forEach(cell => {
+    getOwnCells(table).forEach(cell => {
         cell.style.left = '';
         cell.style.right = '';
         cell.style.top = '';
@@ -100,7 +103,7 @@ export const applyTablePinLayout = (table: HTMLTableElement) => {
     clearPinLayout(table);
 
     const headerCells = table.tHead ? [...table.tHead.rows].flatMap(row => [...row.cells]) : [];
-    const bodyRows = [...table.tBodies].flatMap(body => [...body.rows]);
+    const bodyRows = [...table.tBodies].flatMap(body => [...body.rows]).filter(row => !row.hasAttribute('data-detail'));
     const widthByIndex = new Map<number, number>();
     const pinByIndex = new Map<number, TTablePin>();
 

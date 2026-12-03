@@ -1,0 +1,28 @@
+.root {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    outline: none;
+    cursor: grab;
+}
+
+.root:focus-visible {
+    outline: 1px solid var(--aui-sortable-border-focus);
+    outline-offset: 2px;
+}
+
+.root:disabled {
+    cursor: default;
+}
+
+.grip {
+    width: var(--aui-sortable-grip-w-md);
+    height: var(--aui-sortable-grip-h-md);
+    flex: none;
+}
