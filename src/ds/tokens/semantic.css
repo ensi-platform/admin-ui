@@ -137,6 +137,7 @@
 
     /* dropzone */
     --aui-dropzone-bg-primary: var(--aui-input-bg-primary);
+    --aui-dropzone-bg-overlay: var(--aui-surface-bg-primary);
     --aui-dropzone-bg-target: var(--aui-surface-bg-muted);
     --aui-dropzone-bg-selected: var(--aui-surface-bg-muted-hover);
     --aui-dropzone-fg-primary: var(--aui-input-fg-primary);

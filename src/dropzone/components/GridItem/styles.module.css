@@ -105,7 +105,7 @@
     z-index: 1;
     top: var(--aui-dropzone-gap);
     inset-inline-end: var(--aui-dropzone-gap);
-    background: var(--aui-dropzone-bg-primary);
+    background: var(--aui-dropzone-bg-overlay);
 }
 
 .lead {

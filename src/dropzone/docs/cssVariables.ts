@@ -1,6 +1,7 @@
 /** Dropzone CSS variables from semantic tokens (--aui-dropzone-*). */
 export const docsCssVariables = `/* CSS variables — Dropzone (--aui-dropzone-*) */
 --aui-dropzone-bg-primary: var(--aui-input-bg-primary); /* zone fill */
+--aui-dropzone-bg-overlay: var(--aui-surface-bg-primary); /* remove plate over the preview */
 --aui-dropzone-bg-target: var(--aui-surface-bg-muted); /* drop target, quota track */
 --aui-dropzone-bg-selected: var(--aui-surface-bg-muted-hover); /* selected row */
 --aui-dropzone-fg-primary: var(--aui-input-fg-primary); /* primary foreground */

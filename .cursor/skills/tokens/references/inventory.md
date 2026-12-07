@@ -134,7 +134,7 @@ input-pad-x-sm | md | lg
 ```
 
 ```
-dropzone-bg-primary | dropzone-bg-target | dropzone-bg-selected
+dropzone-bg-primary | dropzone-bg-overlay | dropzone-bg-target | dropzone-bg-selected
 dropzone-fg-primary | dropzone-fg-muted | dropzone-fg-danger | dropzone-fg-selected
 dropzone-border-primary | focus | selected | danger
 dropzone-radius-sm | md
