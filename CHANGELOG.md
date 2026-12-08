@@ -1,3 +1,8 @@
+## 0.17.3 - 2026-12-08
+
+### Bug Fixes
+- fix clear button
+
 ## 0.17.2 - 2026-12-08
 
 ### Bug Fixes
