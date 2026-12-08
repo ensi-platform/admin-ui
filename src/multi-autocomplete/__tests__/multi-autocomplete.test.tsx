@@ -301,6 +301,35 @@ describe('MultiAutocomplete', () => {
         expect(screen.getAllByTestId('prefix-vip')).toHaveLength(2);
     });
 
+    it('keeps a read-only value focusable and unchanged', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+
+        renderMulti(
+            <MultiAutocomplete
+                aria-label="Tags"
+                options={OPTIONS}
+                value={['vip']}
+                inputValue="vip"
+                readOnly
+                clear
+                onChange={onChange}
+            />
+        );
+
+        const input = screen.getByRole('combobox', { name: /Tags/ });
+
+        expect(input).toHaveAttribute('readonly');
+        expect(input.closest(`.${triggerStyles.triggerWrap}`)).toHaveAttribute('data-readonly', 'true');
+
+        await user.click(input);
+        await user.keyboard('{ArrowDown}');
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.queryByRole('button', { name: 'Очистить' })).not.toBeInTheDocument();
+    });
+
     it('has no axe violations in the default, disabled, and invalid states', async () => {
         const { container, unmount } = renderMulti(<MultiAutocomplete aria-label="Tags" options={OPTIONS} />);
         expect(await axe(container)).toHaveNoViolations();

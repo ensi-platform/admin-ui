@@ -29,6 +29,7 @@
 | Field wiring                                                 | `it('wires Field control props')`                                                              |
 | axe default / disabled / invalid                             | `it('has no axe violations in the default, disabled, and invalid states')`                     |
 | Home / End                                                   | n/a — combobox list moves with arrows; Home/End are not part of the ComboBox contract here     |
+| `readOnly` focusable, unchanged, no list/clear               | `it('keeps a read-only value focusable and unchanged')`                                        |
 | Form submit, validation, clear writes `''`                   | `form-autocomplete.test.tsx`                                                                   |
 | Popover geometry                                             | n/a — needs browser                                                                            |
 | Option `prefix` while the input matches the selected label   | `it('shows the option prefix only while the input matches the selected label')`                |

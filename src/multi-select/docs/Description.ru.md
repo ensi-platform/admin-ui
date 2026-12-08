@@ -27,6 +27,7 @@ import { MultiSelect, FormMultiSelect } from '@ensi-platform/admin-ui/multi-sele
 | `size`         | `sm` \| `md` \| `lg`                    | `md`         | размер                                 |
 | `invalid`      | `boolean`                               | `false`      | ошибка                                 |
 | `disabled`     | `boolean`                               | `false`      | недоступен                             |
+| `readOnly`     | `boolean`                               | `false`      | видно и можно скопировать, изменить нельзя |
 | `dataTestId`   | `string`                                | —            | атрибут `data-test-id` для тестов      |
 
 В триггере — теги с remove по одному. Без `as` / compound `Item`.
@@ -45,6 +46,7 @@ import { MultiSelect, FormMultiSelect } from '@ensi-platform/admin-ui/multi-sele
 | `clear`       | `boolean`                       | `false`      | очистить всё выделение            |
 | `size`        | `sm` \| `md` \| `lg`            | `md`         | размер                            |
 | `disabled`    | `boolean`                       | —            | недоступен                        |
+| `readOnly`    | `boolean`                       | —            | видно и можно скопировать, изменить нельзя |
 | `dataTestId`  | `string`                        | —            | атрибут `data-test-id` для тестов |
 
 Value / onChange / onBlur / валидность — из `Form`.

@@ -20,6 +20,9 @@ import { Modal } from '@ensi-platform/admin-ui/modal';
 | `variant`             | `primary`                 | `primary` | visual variant                          |
 | `dismissable`         | `boolean`                 | `true`    | close on outside click                  |
 | `keyboardDismissable` | `boolean`                 | `true`    | close on Escape                         |
+| `pending`             | `boolean`                 | `false`   | command running: dismiss and close icon disabled |
 | `dataTestId`          | `string`                  | —         | `data-test-id` for tests                |
+
+While `pending`, outside click and Escape do not close; `Modal.CloseButton` is disabled. Cancel and success — `useModalClose()` inside `Modal` (calls `onOpenChange(false)`).
 
 Slots: `Modal.Header` / `Title` / `Body` / `Footer` / `CloseButton`. For `CloseButton` — `size`: `sm` \| `md` \| `lg` (default `md`; not tied to `Modal.size`).

@@ -22,6 +22,7 @@ export const FormMultiSelect = ({
     size = 'md',
     block = true,
     disabled,
+    readOnly,
     className,
     dataTestId,
     ...selectProps
@@ -29,6 +30,7 @@ export const FormMultiSelect = ({
     const { field, fieldState, inputProps, setFieldValue, onBlurHandler } = useFieldHook({ name });
     const error = getError(fieldState.error)?.message;
     const isDisabled = disabled ?? inputProps.disabled;
+    const isReadOnly = readOnly !== undefined ? readOnly : inputProps.readOnly;
 
     return (
         <Field
@@ -42,6 +44,7 @@ export const FormMultiSelect = ({
             {label ? <Field.Label>{label}</Field.Label> : null}
             <FormMultiSelectControl
                 {...selectProps}
+                readOnly={isReadOnly || undefined}
                 block={block}
                 name={inputProps.name}
                 value={(field.value as TComboboxValue[] | undefined) ?? []}

@@ -33,6 +33,11 @@
     cursor: not-allowed;
 }
 
+.triggerWrap[data-readonly]:not([data-disabled]) .trigger {
+    background: var(--aui-combobox-bg-readonly);
+    cursor: default;
+}
+
 .contents {
     display: contents;
 }
@@ -233,8 +238,21 @@
     color: var(--aui-combobox-fg-primary);
 }
 
-.triggerWrap:not([data-invalid]) .primary:hover {
+.primary[data-hovered]:not([data-disabled]):not([data-invalid]):not([data-readonly]) {
     border-color: var(--aui-combobox-border-focus);
+}
+
+.triggerWrap[data-readonly]:not([data-disabled]) .chevronButton {
+    cursor: default;
+}
+
+.triggerWrap[data-readonly]:not([data-disabled]) .tag {
+    cursor: default;
+}
+
+.triggerWrap[data-disabled] .tag,
+.triggerWrap[data-disabled] .overflowChip {
+    cursor: not-allowed;
 }
 
 .triggerWrap[data-focus-visible]:not([data-disabled]) .primary {
@@ -379,6 +397,25 @@
 
 .input::placeholder {
     color: var(--aui-combobox-fg-muted);
+}
+
+.triggerWrap:not([data-disabled]):not([data-readonly]) .input {
+    cursor: text;
+}
+
+.triggerWrap[data-disabled] .input,
+.triggerWrap[data-readonly] .input {
+    cursor: inherit;
+}
+
+.triggerWrap[data-readonly] .input:is(
+        :-webkit-autofill,
+        :-webkit-autofill:hover,
+        :-webkit-autofill:focus,
+        :-webkit-autofill:active,
+        :autofill
+    ) {
+    box-shadow: 0 0 0 1000px var(--aui-combobox-bg-readonly) inset;
 }
 
 .triggerWrap:not([data-disabled]) .primary[data-focus-within] {

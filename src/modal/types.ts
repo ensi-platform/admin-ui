@@ -30,6 +30,8 @@ export interface IModalControlProps {
     keyboardDismissable?: boolean;
     /** Called after the exit animation finishes (or immediately if skipped). */
     onExitComplete?: () => void;
+    /** While a command runs: blocks dismiss, Escape, and disables CloseButton. */
+    pending?: boolean;
 }
 
 /** Own / chrome props (not from RAC). */

@@ -60,6 +60,7 @@ export interface IComboboxMultiTriggerProps {
     placeholder: string;
     isOpen: boolean;
     isDisabled: boolean;
+    isReadOnly?: boolean;
     isInvalid: boolean;
     mode: 'select' | 'combobox';
     isFocusVisible?: boolean;
@@ -80,6 +81,7 @@ export const ComboboxMultiTrigger = ({
     placeholder,
     isOpen,
     isDisabled,
+    isReadOnly = false,
     isInvalid,
     mode,
     isFocusVisible = false,
@@ -146,10 +148,13 @@ export const ComboboxMultiTrigger = ({
         inputRef.current?.focus();
     };
 
+    const showClear = clear && !isDisabled && !isReadOnly;
+
     const primeSelectFocus = (event: PointerEvent<HTMLDivElement>) => {
         if (
             mode !== 'select' ||
             isDisabled ||
+            isReadOnly ||
             isCapturePointerTarget(event.target) ||
             isInteractiveTarget(event.target)
         ) {
@@ -170,7 +175,7 @@ export const ComboboxMultiTrigger = ({
     };
 
     const openFromField = (event: MouseEvent) => {
-        if (isDisabled || isCapturePointerTarget(event.target) || isInteractiveTarget(event.target)) {
+        if (isDisabled || isReadOnly || isCapturePointerTarget(event.target) || isInteractiveTarget(event.target)) {
             return;
         }
 
@@ -217,7 +222,13 @@ export const ComboboxMultiTrigger = ({
     const trailingSlot =
         mode === 'combobox' ? (
             <>
-                <Input ref={inputRef} className={styles.input} placeholder={placeholder} disabled={isDisabled} />
+                <Input
+                    ref={inputRef}
+                    className={styles.input}
+                    placeholder={placeholder}
+                    disabled={isDisabled}
+                    readOnly={isReadOnly}
+                />
                 <span ref={inputSizerRef} className={styles.inputSizer} aria-hidden>
                     {inputValue}
                 </span>
@@ -231,12 +242,15 @@ export const ComboboxMultiTrigger = ({
             data-focus-visible={mode === 'select' && isFocusVisible ? true : undefined}
             data-open={isOpen || undefined}
             data-disabled={isDisabled || undefined}
+            data-readonly={isReadOnly || undefined}
             data-invalid={isInvalid || undefined}
             onBlur={handleWrapBlur}
         >
             <Group
                 ref={triggerRef}
                 className={comboboxMultiTriggerVariants({ size, variant })}
+                isDisabled={isDisabled}
+                isReadOnly={isReadOnly}
                 onPointerDown={primeSelectFocus}
                 onClick={openFromField}
             >
@@ -254,6 +268,8 @@ export const ComboboxMultiTrigger = ({
                         expanded={expanded}
                         onExpandedChange={setExpanded}
                         onRemove={handleRemove}
+                        readOnly={isReadOnly}
+                        disabled={isDisabled}
                         aria-label={ariaLabel}
                         aria-labelledby={ariaLabelledby}
                         trailingSlot={trailingSlot}
@@ -262,7 +278,7 @@ export const ComboboxMultiTrigger = ({
                     />
                 )}
                 <span className={styles.actions}>
-                    {clear ? <ClearButton isDisabled={isDisabled} size={size} variant={variant} /> : null}
+                    {showClear ? <ClearButton isDisabled={isDisabled} size={size} variant={variant} /> : null}
                     {rightAddon ? (
                         <ControlAddon disabled={isDisabled} onFocusControl={focusControl}>
                             {rightAddon}

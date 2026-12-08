@@ -520,6 +520,7 @@
 
     /* combobox — shared select/combobox trigger + list chrome */
     --aui-combobox-bg-primary: var(--aui-input-bg-primary);
+    --aui-combobox-bg-readonly: var(--aui-input-bg-readonly);
     --aui-combobox-fg-primary: var(--aui-input-fg-primary);
     --aui-combobox-fg-muted: var(--aui-input-fg-muted);
     --aui-combobox-border-primary: var(--aui-input-border-primary);

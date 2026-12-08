@@ -30,6 +30,7 @@ const DEFAULT_ARGS: IMultiAutocompleteProps = {
     size: 'md',
     placeholder: 'Tags…',
     disabled: false,
+    readOnly: false,
     invalid: false,
     clear: false,
 };
@@ -37,6 +38,7 @@ const DEFAULT_ARGS: IMultiAutocompleteProps = {
 const DEFAULT_ARG_TYPES: ArgTypes<Partial<IMultiAutocompleteProps>> = {
     size: { control: { type: 'select' } },
     disabled: { control: { type: 'boolean' } },
+    readOnly: { control: { type: 'boolean' } },
     invalid: { control: { type: 'boolean' } },
     clear: { control: { type: 'boolean' } },
 };

@@ -60,6 +60,28 @@ describe('FormAutocomplete', () => {
         expect(onSubmit).not.toHaveBeenCalled();
     });
 
+    it('applies readOnly from the Form map', () => {
+        render(
+            <Form initialValues={{ city: 'msk', region: 'spb' }} readOnly={{ city: true }} onSubmit={vi.fn()}>
+                <FormAutocomplete name="city" label="Город" options={OPTIONS} />
+                <FormAutocomplete name="region" label="Регион" options={OPTIONS} />
+            </Form>
+        );
+
+        expect(screen.getByRole('combobox', { name: /Город/ })).toHaveAttribute('readonly');
+        expect(screen.getByRole('combobox', { name: /Регион/ })).not.toHaveAttribute('readonly');
+    });
+
+    it('lets an explicit readOnly override the form map', () => {
+        render(
+            <Form initialValues={{ city: 'msk' }} readOnly={{ city: true }} onSubmit={vi.fn()}>
+                <FormAutocomplete name="city" label="Город" options={OPTIONS} readOnly={false} />
+            </Form>
+        );
+
+        expect(screen.getByRole('combobox', { name: /Город/ })).not.toHaveAttribute('readonly');
+    });
+
     it('clears value with clear', async () => {
         const user = userEvent.setup();
         const onSubmit = vi.fn();

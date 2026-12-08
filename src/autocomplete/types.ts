@@ -38,6 +38,8 @@ export interface IAutocompleteControlProps {
     onInputChange?: (value: string) => void;
     /** Show a clear button for the selected value. */
     clear?: boolean;
+    /** Visible and copyable, but not editable. Not `disabled`. */
+    readOnly?: boolean;
 }
 
 /** Own / chrome props (not from RAC). */
@@ -70,6 +72,7 @@ export interface IAutocompleteContentProps extends IControlAddonProps {
     clientFilter?: boolean;
     isLoading?: boolean;
     isError?: boolean;
+    readOnly?: boolean;
 }
 
 export interface IAutocompleteBaseProps
@@ -79,6 +82,7 @@ export interface IAutocompleteBaseProps
 export type TAutocompleteRacOmit =
     | 'children'
     | 'isDisabled'
+    | 'isReadOnly'
     | 'isInvalid'
     | 'selectedKey'
     | 'defaultSelectedKey'

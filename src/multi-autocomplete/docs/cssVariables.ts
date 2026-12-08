@@ -1,6 +1,7 @@
 /** MultiAutocomplete CSS variables from semantic tokens (--aui-combobox-*). */
 export const docsCssVariables = `/* CSS variables — MultiAutocomplete (--aui-combobox-*) */
 --aui-combobox-bg-primary: var(--aui-input-bg-primary); /* primary fill */
+--aui-combobox-bg-readonly: var(--aui-input-bg-readonly); /* read-only fill */
 --aui-combobox-fg-primary: var(--aui-input-fg-primary); /* primary foreground */
 --aui-combobox-fg-muted: var(--aui-input-fg-muted); /* muted foreground */
 --aui-combobox-border-primary: var(--aui-input-border-primary); /* primary border */

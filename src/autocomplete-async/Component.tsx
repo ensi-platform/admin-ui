@@ -16,6 +16,7 @@ export const AutocompleteAsync = supportRef(
         minLength = 0,
         debounceMs = 300,
         disabled = false,
+        readOnly = false,
         value,
         onChange,
         onBlur,
@@ -30,7 +31,7 @@ export const AutocompleteAsync = supportRef(
             valueRef.current = value;
             editedRef.current = false;
         }
-        const enabled = !disabled && debouncedQuery.length >= minLength;
+        const enabled = !disabled && !readOnly && debouncedQuery.length >= minLength;
         const { options, isLoading, isLoadingMore, isError, hasMore, loadMore } = useAutocompleteAsyncSuggest({
             useSuggest,
             query: debouncedQuery,
@@ -155,10 +156,11 @@ export const AutocompleteAsync = supportRef(
                     value={value}
                     onChange={handleChange}
                     disabled={disabled}
+                    readOnly={readOnly}
                     options={options}
                     clientFilter={false}
                     isLoading={isAsyncSuggestLoading({
-                        disabled,
+                        disabled: disabled || readOnly,
                         inputValue,
                         debouncedQuery,
                         minLength,

@@ -59,6 +59,28 @@ describe('FormMultiSelect', () => {
         expect(onSubmit).not.toHaveBeenCalled();
     });
 
+    it('applies readOnly from the Form map', () => {
+        render(
+            <Form initialValues={{ tags: ['vip'], other: ['regular'] }} readOnly={{ tags: true }} onSubmit={vi.fn()}>
+                <FormMultiSelect name="tags" label="Метки" options={OPTIONS} />
+                <FormMultiSelect name="other" label="Другие" options={OPTIONS} />
+            </Form>
+        );
+
+        expect(screen.getByRole('button', { name: /Метки/ }).closest('[data-readonly]')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Другие/ }).closest('[data-readonly]')).not.toBeInTheDocument();
+    });
+
+    it('lets an explicit readOnly override the form map', () => {
+        render(
+            <Form initialValues={{ tags: ['vip'] }} readOnly={{ tags: true }} onSubmit={vi.fn()}>
+                <FormMultiSelect name="tags" label="Метки" options={OPTIONS} readOnly={false} />
+            </Form>
+        );
+
+        expect(screen.getByRole('button', { name: /Метки/ }).closest('[data-readonly]')).not.toBeInTheDocument();
+    });
+
     it('disables select when Form is disabled', () => {
         render(
             <Form initialValues={{ tags: [] as string[] }} disabled onSubmit={vi.fn()}>

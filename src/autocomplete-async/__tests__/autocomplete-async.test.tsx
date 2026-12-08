@@ -114,6 +114,29 @@ describe('AutocompleteAsync', () => {
         expect(last?.enabled).toBe(false);
     });
 
+    it('does not enable suggest when readOnly', async () => {
+        const user = userEvent.setup();
+        const useSuggest = vi.fn<IUseAutocompleteSuggest>(({ enabled }) => ({
+            options: enabled ? OPTIONS : [],
+            isLoading: false,
+            hasMore: false,
+        }));
+
+        render(
+            <AdminUiProvider>
+                <AutocompleteAsync aria-label="Brand" useSuggest={useSuggest} debounceMs={0} readOnly />
+            </AdminUiProvider>
+        );
+
+        await user.type(screen.getByRole('combobox', { name: /Brand/ }), 'Ni');
+
+        await waitFor(() => {
+            expect(useSuggest).toHaveBeenCalled();
+        });
+
+        expect(useSuggest.mock.calls.every(([input]) => !input.enabled)).toBe(true);
+    });
+
     it('passes isLoading from suggest result', async () => {
         const user = userEvent.setup();
         const useLoadingSuggest: IUseAutocompleteSuggest = () => {

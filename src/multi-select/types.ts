@@ -35,6 +35,8 @@ export interface IMultiSelectControlProps {
     onChange?: (value: TComboboxValue[]) => void;
     /** Show a clear button for the entire selection. */
     clear?: boolean;
+    /** Visible and copyable, but not editable. Not `disabled`. */
+    readOnly?: boolean;
 }
 
 /** Own / chrome props (not from RAC). */
@@ -50,6 +52,7 @@ export interface IMultiSelectContentProps extends IControlAddonProps {
     options: IComboboxOption[];
     clear?: boolean;
     placeholder?: string;
+    readOnly?: boolean;
 }
 
 export interface IMultiSelectBaseProps
@@ -59,6 +62,7 @@ export interface IMultiSelectBaseProps
 export type TMultiSelectRacOmit =
     | 'children'
     | 'isDisabled'
+    | 'isReadOnly'
     | 'isInvalid'
     | 'selectedKey'
     | 'defaultSelectedKey'

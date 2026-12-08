@@ -35,6 +35,7 @@ const DEFAULT_ARGS: IAutocompleteProps = {
     size: 'md',
     placeholder: 'Start typing…',
     disabled: false,
+    readOnly: false,
     invalid: false,
     clear: false,
 };
@@ -42,6 +43,7 @@ const DEFAULT_ARGS: IAutocompleteProps = {
 const DEFAULT_ARG_TYPES: ArgTypes<Partial<IAutocompleteProps>> = {
     size: { control: { type: 'select' } },
     disabled: { control: { type: 'boolean' } },
+    readOnly: { control: { type: 'boolean' } },
     invalid: { control: { type: 'boolean' } },
     clear: { control: { type: 'boolean' } },
 };

@@ -9,7 +9,7 @@ import { Popover } from '@/popover';
 import { AdminUiProvider } from '@/provider';
 import { axe } from '@/test/axe';
 
-import { Modal } from '../index';
+import { Modal, useModalClose } from '../index';
 import { type IModalProps } from '../types';
 
 import styles from '../styles.module.css';
@@ -353,5 +353,81 @@ describe('Modal', () => {
         const { container } = render(<ModalHarness open />);
 
         expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('keeps CloseButton enabled when pending and disabled is false', () => {
+        render(
+            <AdminUiProvider labels={{ close: 'Закрыть' }}>
+                <Modal open pending onOpenChange={vi.fn()}>
+                    <Modal.Header>
+                        <Modal.Title>Заголовок</Modal.Title>
+                        <Modal.CloseButton dataTestId="modal-close" disabled={false} />
+                    </Modal.Header>
+                </Modal>
+            </AdminUiProvider>
+        );
+
+        expect(screen.getByTestId('modal-close')).not.toBeDisabled();
+    });
+
+    it('does not close on Escape or outside click while pending', async () => {
+        const user = userEvent.setup();
+        const onOpenChange = vi.fn();
+
+        render(<ModalHarness open pending onOpenChange={onOpenChange} />);
+
+        expect(screen.getByTestId('modal-close')).toBeDisabled();
+
+        await user.keyboard('{Escape}');
+
+        expect(onOpenChange).not.toHaveBeenCalled();
+
+        await user.click(document.querySelector('[data-testid="underlay"]') as HTMLElement);
+
+        expect(onOpenChange).not.toHaveBeenCalled();
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    it('keeps dismissable false even when pending is false', async () => {
+        const user = userEvent.setup();
+        const onOpenChange = vi.fn();
+
+        render(<ModalHarness open pending={false} dismissable={false} onOpenChange={onOpenChange} />);
+
+        await user.click(document.querySelector('[data-testid="underlay"]') as HTMLElement);
+
+        expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('calls onOpenChange when useModalClose runs inside the dialog', async () => {
+        const user = userEvent.setup();
+        const onOpenChange = vi.fn();
+
+        const CloseAction = () => {
+            const close = useModalClose();
+
+            return (
+                <button type="button" onClick={close}>
+                    Close hook
+                </button>
+            );
+        };
+
+        render(
+            <AdminUiProvider labels={{ close: 'Закрыть' }}>
+                <Modal open onOpenChange={onOpenChange}>
+                    <Modal.Header>
+                        <Modal.Title>Заголовок</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>
+                        <CloseAction />
+                    </Modal.Body>
+                </Modal>
+            </AdminUiProvider>
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Close hook' }));
+
+        expect(onOpenChange).toHaveBeenCalledWith(false);
     });
 });

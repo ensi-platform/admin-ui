@@ -27,6 +27,7 @@ import { Select, FormSelect } from '@ensi-platform/admin-ui/select';
 | `size`         | `sm` \| `md` \| `lg`                        | `md`    | size                              |
 | `invalid`      | `boolean`                                   | `false` | invalid state                     |
 | `disabled`     | `boolean`                                   | `false` | disabled                          |
+| `readOnly`     | `boolean`                                   | `false` | value is visible and not editable; text selection applies to `Autocomplete` only |
 | `dataTestId`   | `string`                                    | —       | `data-test-id` for tests          |
 
 No `as`. A label addon opens the list. `Select.Addon capturePointer` keeps the click on the addon.
@@ -45,6 +46,7 @@ No `as`. A label addon opens the list. `Select.Addon capturePointer` keeps the c
 | `clear`       | `boolean`                       | `false` | clear button; writes `''` to RHF |
 | `size`        | `sm` \| `md` \| `lg`            | `md`    | size                             |
 | `disabled`    | `boolean`                       | —       | disabled                         |
+| `readOnly`    | `boolean`                       | —       | value is visible and not editable (see `Select`) |
 | `dataTestId`  | `string`                        | —       | `data-test-id` for tests         |
 
 Value / onChange / onBlur / validity come from `Form`. Primitive `Select.onChange(null)` on clear; `FormSelect` writes `''` (handy for `z.string()`).

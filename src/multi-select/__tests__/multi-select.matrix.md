@@ -17,6 +17,7 @@
 | ArrowDown, Enter, Escape                                           | `it('commits with the keyboard and returns focus on Escape')`                                                                  |
 | Disabled option                                                    | `it('does not select a disabled option')`                                                                                      |
 | `disabled`                                                         | `it('does not open when disabled')`, `it('does not open from field click when disabled')`                                      |
+| `readOnly` focusable, no list/clear/tag remove                     | `it('keeps a read-only selection without remove controls or an open list')`                                                    |
 | `invalid`                                                          | `it('sets data-invalid when invalid')`                                                                                         |
 | `size` / `variant` / `block` (class is the proof)                  | `it('applies size and variant classes')`, `it('applies block class by default')`, `it('omits block class when block={false}')` |
 | `dataTestId`                                                       | `it('sets data-test-id from dataTestId')`                                                                                      |

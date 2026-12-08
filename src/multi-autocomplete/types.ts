@@ -38,6 +38,8 @@ export interface IMultiAutocompleteControlProps {
     onInputChange?: (value: string) => void;
     /** Show a clear button for the entire selection. */
     clear?: boolean;
+    /** Visible and copyable, but not editable. Not `disabled`. */
+    readOnly?: boolean;
 }
 
 /** Own / chrome props (not from RAC). */
@@ -70,6 +72,7 @@ export interface IMultiAutocompleteContentProps extends IControlAddonProps {
     clientFilter?: boolean;
     isLoading?: boolean;
     isError?: boolean;
+    readOnly?: boolean;
 }
 
 export interface IMultiAutocompleteBaseProps
@@ -83,6 +86,7 @@ export interface IMultiAutocompleteBaseProps
 export type TMultiAutocompleteRacOmit =
     | 'children'
     | 'isDisabled'
+    | 'isReadOnly'
     | 'isInvalid'
     | 'selectedKey'
     | 'defaultSelectedKey'

@@ -89,6 +89,28 @@ describe('FormSelect', () => {
         expect(screen.getByRole('button', { name: /Статус/ })).toBeInTheDocument();
     });
 
+    it('applies readOnly from the Form map', () => {
+        render(
+            <Form initialValues={{ status: 'draft', role: 'admin' }} readOnly={{ status: true }} onSubmit={vi.fn()}>
+                <FormSelect name="status" label="Статус" options={OPTIONS} />
+                <FormSelect name="role" label="Роль" options={OPTIONS} />
+            </Form>
+        );
+
+        expect(screen.getByRole('button', { name: /Статус/ }).closest('[data-readonly]')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Роль/ }).closest('[data-readonly]')).not.toBeInTheDocument();
+    });
+
+    it('lets an explicit readOnly override the form map', () => {
+        render(
+            <Form initialValues={{ status: 'draft' }} readOnly={{ status: true }} onSubmit={vi.fn()}>
+                <FormSelect name="status" label="Статус" options={OPTIONS} readOnly={false} />
+            </Form>
+        );
+
+        expect(screen.getByRole('button', { name: /Статус/ }).closest('[data-readonly]')).not.toBeInTheDocument();
+    });
+
     it('clears value with clear', async () => {
         const user = userEvent.setup();
         const onSubmit = vi.fn();

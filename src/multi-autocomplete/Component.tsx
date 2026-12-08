@@ -37,6 +37,7 @@ const MultiAutocompleteRoot = supportRef(
         block = true,
         invalid = false,
         disabled = false,
+        readOnly = false,
         className,
         dataTestId,
         onBlur,
@@ -54,6 +55,10 @@ const MultiAutocompleteRoot = supportRef(
                 value={toMultiValue(value)}
                 defaultValue={toMultiValue(defaultValue)}
                 onChange={(keys: Key[]) => {
+                    if (readOnly) {
+                        return;
+                    }
+
                     onChange?.(fromMultiValue(keys));
                 }}
                 inputValue={inputValue}
@@ -63,6 +68,7 @@ const MultiAutocompleteRoot = supportRef(
                 items={clientFilter ? undefined : options}
                 allowsEmptyCollection={!clientFilter || isLoading || isError || options.length === 0}
                 isDisabled={disabled}
+                isReadOnly={readOnly}
                 isInvalid={invalid}
                 onBlur={onBlur}
                 aria-label={ariaLabel}
@@ -85,6 +91,7 @@ const MultiAutocompleteRoot = supportRef(
                             placeholder={placeholder ?? ''}
                             isOpen={isOpen}
                             isDisabled={isComboDisabled}
+                            isReadOnly={readOnly}
                             isInvalid={isComboInvalid}
                             aria-label={ariaLabel}
                             aria-labelledby={ariaLabelledby}

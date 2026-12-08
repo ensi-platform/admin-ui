@@ -30,6 +30,8 @@ export interface ISelectedTagsProps {
     expanded: boolean;
     onExpandedChange: (expanded: boolean) => void;
     onRemove: (keys: Set<Key>) => void;
+    readOnly?: boolean;
+    disabled?: boolean;
     'aria-label'?: string;
     'aria-labelledby'?: string;
     /** Trailing content (e.g. combobox filter input + sizer). */
@@ -46,6 +48,8 @@ export const SelectedTags = ({
     expanded,
     onExpandedChange,
     onRemove,
+    readOnly = false,
+    disabled = false,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledby,
     trailingSlot,
@@ -67,7 +71,7 @@ export const SelectedTags = ({
                     aria-label={ariaLabel}
                     aria-labelledby={ariaLabelledby}
                     className={styles.contents}
-                    onRemove={onRemove}
+                    onRemove={readOnly || disabled ? undefined : onRemove}
                 >
                     <TagList items={visibleItems} className={styles.contents}>
                         {(item: IComboboxOption) => (
@@ -78,7 +82,7 @@ export const SelectedTags = ({
                             >
                                 <OptionPrefix prefix={item.prefix} />
                                 <span className={styles.tagLabel}>{item.label}</span>
-                                <ButtonRemove />
+                                {readOnly || disabled ? null : <ButtonRemove />}
                             </RacTag>
                         )}
                     </TagList>
@@ -89,6 +93,7 @@ export const SelectedTags = ({
                     type="button"
                     className={cn(styles.overflowChip, comboboxOverflowSizeClass(size))}
                     aria-label={`${hiddenCount} ${moreSelected}`}
+                    disabled={disabled}
                     onClick={event => {
                         event.preventDefault();
                         event.stopPropagation();

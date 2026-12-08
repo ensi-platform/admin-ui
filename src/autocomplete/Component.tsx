@@ -37,6 +37,7 @@ const AutocompleteRoot = supportRef(
         block = true,
         invalid = false,
         disabled = false,
+        readOnly = false,
         className,
         dataTestId,
         onBlur,
@@ -54,6 +55,10 @@ const AutocompleteRoot = supportRef(
                 value={selectedKey}
                 defaultValue={defaultSelectedKey}
                 onChange={key => {
+                    if (readOnly) {
+                        return;
+                    }
+
                     onChange?.(key as TComboboxValue | null);
                 }}
                 inputValue={inputValue}
@@ -63,6 +68,7 @@ const AutocompleteRoot = supportRef(
                 items={clientFilter ? undefined : options}
                 allowsEmptyCollection={!clientFilter || isLoading || isError || options.length === 0}
                 isDisabled={disabled}
+                isReadOnly={readOnly}
                 isInvalid={invalid}
                 onBlur={onBlur}
                 data-invalid={invalid || undefined}
@@ -83,6 +89,7 @@ const AutocompleteRoot = supportRef(
                             placeholder={placeholder ?? ''}
                             isOpen={isOpen}
                             isDisabled={isComboDisabled}
+                            isReadOnly={readOnly}
                             isInvalid={isComboInvalid}
                         />
                         <ComboboxList

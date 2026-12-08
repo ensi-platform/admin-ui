@@ -47,6 +47,7 @@ interface IUseAutocompleteSuggest {
 | `size`         | `sm` \| `md` \| `lg`                        | `md`         | размер                            |
 | `invalid`      | `boolean`                                   | `false`      | ошибка                            |
 | `disabled`     | `boolean`                                   | `false`      | недоступен                        |
+| `readOnly`     | `boolean`                                   | `false`      | видно и можно скопировать, изменить нельзя; `useSuggest` не вызывается с `enabled: true` |
 | `block`        | `boolean`                                   | —            | на всю ширину                     |
 | `dataTestId`   | `string`                                    | —            | атрибут `data-test-id` для тестов |
 
@@ -68,6 +69,7 @@ Backspace оставляет набранный остаток и не меня�
 | `clear`       | `boolean`                 | `false`      | кнопка очистки; в форму пишет `''` |
 | `size`        | `sm` \| `md` \| `lg`      | `md`         | размер                             |
 | `disabled`    | `boolean`                 | —            | недоступен                         |
+| `readOnly`    | `boolean`                 | —            | видно и можно скопировать, изменить нельзя |
 | `dataTestId`  | `string`                  | —            | атрибут `data-test-id` для тестов  |
 
 value / onChange / onBlur / валидность — из `Form`.

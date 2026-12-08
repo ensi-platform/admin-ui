@@ -32,6 +32,7 @@ import { MultiAutocomplete, FormMultiAutocomplete } from '@ensi-platform/admin-u
 | `size`          | `sm` \| `md` \| `lg`                    | `md`         | размер                                 |
 | `invalid`       | `boolean`                               | `false`      | ошибка                                 |
 | `disabled`      | `boolean`                               | `false`      | недоступен                             |
+| `readOnly`      | `boolean`                               | `false`      | видно и можно скопировать, изменить нельзя |
 | `block`         | `boolean`                               | —            | на всю ширину                          |
 | `dataTestId`    | `string`                                | —            | атрибут `data-test-id` для тестов      |
 
@@ -51,6 +52,7 @@ import { MultiAutocomplete, FormMultiAutocomplete } from '@ensi-platform/admin-u
 | `clear`       | `boolean`                       | `false`      | очистить всё выделение            |
 | `size`        | `sm` \| `md` \| `lg`            | `md`         | размер                            |
 | `disabled`    | `boolean`                       | —            | недоступен                        |
+| `readOnly`    | `boolean`                       | —            | видно и можно скопировать, изменить нельзя |
 | `dataTestId`  | `string`                        | —            | атрибут `data-test-id` для тестов |
 
 Value / onChange / onBlur / валидность — из `Form`.

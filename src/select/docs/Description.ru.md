@@ -27,6 +27,7 @@ import { Select, FormSelect } from '@ensi-platform/admin-ui/select';
 | `size`         | `sm` \| `md` \| `lg`                        | `md`         | размер                                   |
 | `invalid`      | `boolean`                                   | `false`      | ошибка                                   |
 | `disabled`     | `boolean`                                   | `false`      | недоступен                               |
+| `readOnly`     | `boolean`                                   | `false`      | значение видно и не редактируется; выделение текста — только в `Autocomplete` |
 | `dataTestId`   | `string`                                    | —            | атрибут `data-test-id` для тестов        |
 
 Без `as`. Надпись в аддоне открывает список. `Select.Addon capturePointer` оставляет клик на аддоне.
@@ -45,6 +46,7 @@ import { Select, FormSelect } from '@ensi-platform/admin-ui/select';
 | `clear`       | `boolean`                       | `false`      | кнопка очистки; в RHF пишет `''`  |
 | `size`        | `sm` \| `md` \| `lg`            | `md`         | размер                            |
 | `disabled`    | `boolean`                       | —            | недоступен                        |
+| `readOnly`    | `boolean`                       | —            | значение видно и не редактируется (см. `Select`) |
 | `dataTestId`  | `string`                        | —            | атрибут `data-test-id` для тестов |
 
 Value / onChange / onBlur / валидность — из `Form`. Примитив `Select.onChange(null)` при clear; `FormSelect` пишет `''` (удобно для `z.string()`).

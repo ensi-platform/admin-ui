@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import listStyles from '@/combobox/components/List/styles.module.css';
 import triggerStyles from '@/combobox/components/MultiTrigger/styles.module.css';
 import popoverStyles from '@/combobox/components/Popover/styles.module.css';
+import * as tagOverflow from '@/combobox/hooks/useTagOverflow';
 import { Field, useField } from '@/field';
 import { FieldMultiSelectClearButton } from '@/field-clear-button';
 import clearStyles from '@/field-clear-button/styles.module.css';
@@ -210,6 +211,64 @@ describe('MultiSelect', () => {
         await user.click(trigger);
 
         expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('keeps a read-only selection without remove controls or an open list', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+
+        render(
+            <AdminUiProvider labels={{ clear: 'Очистить' }}>
+                <MultiSelect
+                    aria-label="Метки"
+                    options={OPTIONS}
+                    value={['vip', 'regular']}
+                    readOnly
+                    clear
+                    onChange={onChange}
+                />
+            </AdminUiProvider>
+        );
+
+        const trigger = screen.getByRole('button', { name: /Метки/ });
+
+        expect(trigger).not.toBeDisabled();
+        expect(trigger.closest(`.${triggerStyles.triggerWrap}`)).toHaveAttribute('data-readonly', 'true');
+        expect(screen.queryByRole('button', { name: 'Очистить' })).not.toBeInTheDocument();
+        expect(document.querySelectorAll(`button.${triggerStyles.tagRemove}`)).toHaveLength(0);
+
+        await user.click(trigger);
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('keeps a disabled selection without tag remove controls', () => {
+        render(<MultiSelect aria-label="Метки" options={OPTIONS} value={['vip', 'regular']} disabled />);
+
+        expect(screen.getByRole('button', { name: /Метки/ })).toBeDisabled();
+        expect(document.querySelectorAll(`button.${triggerStyles.tagRemove}`)).toHaveLength(0);
+    });
+
+    it('disables the overflow chip when disabled', () => {
+        vi.spyOn(tagOverflow, 'useTagOverflow').mockReturnValue({
+            visibleCount: 1,
+            containerRef: { current: null },
+            measureRef: { current: null },
+            overflowMeasureRef: { current: null },
+        });
+
+        render(
+            <AdminUiProvider labels={{ moreSelected: 'ещё выбрано' }}>
+                <MultiSelect aria-label="Метки" options={OPTIONS} value={['vip', 'regular']} disabled />
+            </AdminUiProvider>
+        );
+
+        const overflowChip = screen.getByRole('button', { name: /ещё выбрано/ });
+
+        expect(overflowChip).toBeDisabled();
+
+        vi.restoreAllMocks();
     });
 
     it('sets data-invalid when invalid', () => {

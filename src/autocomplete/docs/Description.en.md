@@ -33,6 +33,7 @@ import { Autocomplete, FormAutocomplete } from '@ensi-platform/admin-ui/autocomp
 | `size`              | `sm` \| `md` \| `lg`                        | `md`    | size                                                |
 | `invalid`           | `boolean`                                   | `false` | invalid state                                       |
 | `disabled`          | `boolean`                                   | `false` | disabled                                            |
+| `readOnly`          | `boolean`                                   | `false` | visible and copyable, not editable                  |
 | `block`             | `boolean`                                   | —       | full width                                          |
 | `dataTestId`        | `string`                                    | —       | `data-test-id` for tests                            |
 
@@ -52,6 +53,7 @@ A click on the field opens the list. A second click leaves it open.
 | `clear`       | `boolean`                       | `false` | clear button; writes `''` to RHF |
 | `size`        | `sm` \| `md` \| `lg`            | `md`    | size                             |
 | `disabled`    | `boolean`                       | —       | disabled                         |
+| `readOnly`    | `boolean`                       | —       | visible and copyable, not editable |
 | `dataTestId`  | `string`                        | —       | `data-test-id` for tests         |
 
 Value / onChange / onBlur / validity come from `Form`.

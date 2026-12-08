@@ -47,6 +47,7 @@ Pass a stable module hook reference (not inline or conditional).
 | `size`         | `sm` \| `md` \| `lg`                        | `md`    | size                                       |
 | `invalid`      | `boolean`                                   | `false` | invalid state                              |
 | `disabled`     | `boolean`                                   | `false` | disabled                                   |
+| `readOnly`     | `boolean`                                   | `false` | visible and copyable, not editable; `useSuggest` never runs with `enabled: true` |
 | `block`        | `boolean`                                   | —       | full width                                 |
 | `dataTestId`   | `string`                                    | —       | `data-test-id` for tests                   |
 
@@ -68,6 +69,7 @@ No external `options` / `isLoading`.
 | `clear`       | `boolean`                 | `false` | clear button; writes `''` to RHF |
 | `size`        | `sm` \| `md` \| `lg`      | `md`    | size                             |
 | `disabled`    | `boolean`                 | —       | disabled                         |
+| `readOnly`    | `boolean`                 | —       | visible and copyable, not editable |
 | `dataTestId`  | `string`                  | —       | `data-test-id` for tests         |
 
 Value / onChange / onBlur / validity come from `Form`.

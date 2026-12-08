@@ -22,6 +22,7 @@ export const FormAutocomplete = ({
     size = 'md',
     block = true,
     disabled,
+    readOnly,
     className,
     dataTestId,
     ...autocompleteProps
@@ -29,6 +30,7 @@ export const FormAutocomplete = ({
     const { field, fieldState, inputProps, setFieldValue, onBlurHandler } = useFieldHook({ name });
     const error = getError(fieldState.error)?.message;
     const isDisabled = disabled ?? inputProps.disabled;
+    const isReadOnly = readOnly !== undefined ? readOnly : inputProps.readOnly;
 
     return (
         <Field
@@ -42,6 +44,7 @@ export const FormAutocomplete = ({
             {label ? <Field.Label>{label}</Field.Label> : null}
             <FormAutocompleteControl
                 {...autocompleteProps}
+                readOnly={isReadOnly || undefined}
                 block={block}
                 name={inputProps.name}
                 value={(field.value as TComboboxValue | null | undefined) ?? null}

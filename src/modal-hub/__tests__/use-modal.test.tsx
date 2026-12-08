@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Modal } from '@/modal';
+import { Modal, useModalClose } from '@/modal';
 import { AdminUiProvider } from '@/provider';
 
 import { ModalHub, ModalProvider, useModal, useModalHubContext, type IModalHubItemProps } from '../index';
@@ -29,6 +29,43 @@ const HarnessModal = ({
         </Modal.Body>
     </Modal>
 );
+
+const HubCloseViaHookAction = () => {
+    const close = useModalClose();
+
+    return (
+        <button type="button" onClick={close}>
+            Close via useModalClose
+        </button>
+    );
+};
+
+const CloseViaUseModalCloseModal = ({ open, onOpenChange, onExitComplete }: IModalHubItemProps) => (
+    <Modal open={open} onOpenChange={onOpenChange} onExitComplete={onExitComplete} dataTestId="hub-modal-close-hook">
+        <Modal.Header>
+            <Modal.Title>Close hook modal</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+            <HubCloseViaHookAction />
+        </Modal.Body>
+    </Modal>
+);
+
+const OpenCloseViaUseModalClose = () => {
+    const { onOpenHandler } = useModal({
+        Component: CloseViaUseModalCloseModal,
+    });
+    const { modals } = useModalHubContext();
+
+    return (
+        <>
+            <button type="button" onClick={onOpenHandler}>
+                Open
+            </button>
+            <span data-test-id="modals-count">{modals.length}</span>
+        </>
+    );
+};
 
 const OpenButton = ({ title }: { title?: string }) => {
     const { onOpenHandler } = useModal({
@@ -266,6 +303,24 @@ describe('useModal', () => {
         });
 
         expect(screen.getByTestId('hub-modal-b')).toBeInTheDocument();
+    });
+
+    it('closes via useModalClose inside the hub dialog and empties the stack after exit', async () => {
+        const user = userEvent.setup();
+
+        renderWithHub(<OpenCloseViaUseModalClose />);
+
+        await user.click(screen.getByRole('button', { name: 'Open' }));
+
+        expect(screen.getByTestId('modals-count')).toHaveTextContent('1');
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Close via useModalClose' }));
+
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        });
+        expect(screen.getByTestId('modals-count')).toHaveTextContent('0');
     });
 
     it('removeAll clears all modals', async () => {

@@ -7,9 +7,16 @@ import { MultiAutocomplete } from '@/multi-autocomplete';
 import { type IMultiAutocompleteAsyncProps } from './types';
 
 export const MultiAutocompleteAsync = supportRef(
-    ({ useSuggest, minLength = 0, debounceMs = 300, disabled = false, ...props }: IMultiAutocompleteAsyncProps) => {
+    ({
+        useSuggest,
+        minLength = 0,
+        debounceMs = 300,
+        disabled = false,
+        readOnly = false,
+        ...props
+    }: IMultiAutocompleteAsyncProps) => {
         const { inputValue, setInputValue, debouncedQuery } = useAutocompleteAsyncInput(debounceMs);
-        const enabled = !disabled && debouncedQuery.length >= minLength;
+        const enabled = !disabled && !readOnly && debouncedQuery.length >= minLength;
         const { options, isLoading, isLoadingMore, isError, hasMore, loadMore } = useAutocompleteAsyncSuggest({
             useSuggest,
             query: debouncedQuery,
@@ -20,10 +27,11 @@ export const MultiAutocompleteAsync = supportRef(
             <MultiAutocomplete
                 {...props}
                 disabled={disabled}
+                readOnly={readOnly}
                 options={options}
                 clientFilter={false}
                 isLoading={isAsyncSuggestLoading({
-                    disabled,
+                    disabled: disabled || readOnly,
                     inputValue,
                     debouncedQuery,
                     minLength,

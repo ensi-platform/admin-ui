@@ -28,6 +28,7 @@ const MultiSelectRoot = supportRef(
         block = true,
         invalid = false,
         disabled = false,
+        readOnly = false,
         className,
         dataTestId,
         onBlur,
@@ -45,11 +46,17 @@ const MultiSelectRoot = supportRef(
                 value={toMultiValue(value)}
                 defaultValue={toMultiValue(defaultValue)}
                 onChange={(keys: Key[]) => {
+                    if (readOnly) {
+                        return;
+                    }
+
                     onChange?.(fromMultiValue(keys));
                 }}
                 placeholder={placeholder ?? ''}
                 isDisabled={disabled}
                 isInvalid={invalid}
+                isOpen={readOnly ? false : props.isOpen}
+                onOpenChange={readOnly ? undefined : props.onOpenChange}
                 onBlur={onBlur}
                 aria-label={ariaLabel}
                 aria-labelledby={ariaLabelledby}
@@ -72,6 +79,7 @@ const MultiSelectRoot = supportRef(
                             isFocusVisible={isFocusVisible}
                             isOpen={isOpen}
                             isDisabled={isSelectDisabled}
+                            isReadOnly={readOnly}
                             isInvalid={isSelectInvalid}
                             aria-label={ariaLabel}
                             aria-labelledby={ariaLabelledby}

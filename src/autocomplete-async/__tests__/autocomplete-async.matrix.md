@@ -13,6 +13,7 @@
 | Empty input still commits another option                                  | `it('commits another option from the empty input')`                                 |
 | Controlled `null` clears the field                                        | `it('clears input when controlled value becomes null')`                             |
 | `minLength`                                                               | `it('respects minLength before enabling suggest')`                                  |
+| `readOnly` — suggest never `enabled: true`                                | `it('does not enable suggest when readOnly')`                                        |
 | `debounceMs` default 300                                                  | `it('waits for the default debounce before loading suggestions')`                   |
 | `isLoading`                                                               | `it('passes isLoading from suggest result')`                                        |
 | `isError`                                                                 | `it('shows an error status when suggest fails')`                                    |

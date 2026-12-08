@@ -107,7 +107,7 @@ export interface IFormBaseProps<T extends FieldValues>
      */
     disabled?: TFormFieldFlags<T>;
     /**
-     * Read-only fields through FormContext (`FormInput`, `FormTextArea`, `FormNumberInput`).
+     * Read-only fields through FormContext (`FormInput`, `FormTextArea`, `FormNumberInput`, combobox `Form*`).
      * A map uses exact field names. Other controls stay on `disabled`.
      * A field prop wins over this value.
      * @default false

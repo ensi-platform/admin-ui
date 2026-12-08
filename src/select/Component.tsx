@@ -28,6 +28,7 @@ const SelectRoot = supportRef(
         block = true,
         invalid = false,
         disabled = false,
+        readOnly = false,
         className,
         dataTestId,
         onBlur,
@@ -44,11 +45,17 @@ const SelectRoot = supportRef(
                 selectedKey={selectedKey}
                 defaultSelectedKey={defaultSelectedKey}
                 onSelectionChange={key => {
+                    if (readOnly) {
+                        return;
+                    }
+
                     onChange?.(key as TComboboxValue | null);
                 }}
                 placeholder={placeholder ?? ''}
                 isDisabled={disabled}
                 isInvalid={invalid}
+                isOpen={readOnly ? false : props.isOpen}
+                onOpenChange={readOnly ? undefined : props.onOpenChange}
                 onBlur={onBlur}
                 data-invalid={invalid || undefined}
                 data-test-id={dataTestId}
@@ -68,6 +75,7 @@ const SelectRoot = supportRef(
                             isFocusVisible={isFocusVisible}
                             isOpen={isOpen}
                             isDisabled={isSelectDisabled}
+                            isReadOnly={readOnly}
                             isInvalid={isSelectInvalid}
                         />
                         <ComboboxList triggerRef={triggerRef} options={options} size={size} variant={variant} />

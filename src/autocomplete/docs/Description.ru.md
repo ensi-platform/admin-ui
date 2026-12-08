@@ -33,6 +33,7 @@ import { Autocomplete, FormAutocomplete } from '@ensi-platform/admin-ui/autocomp
 | `size`              | `sm` \| `md` \| `lg`                        | `md`         | размер                                                  |
 | `invalid`           | `boolean`                                   | `false`      | ошибка                                                  |
 | `disabled`          | `boolean`                                   | `false`      | недоступен                                              |
+| `readOnly`          | `boolean`                                   | `false`      | видно и можно скопировать, изменить нельзя              |
 | `block`             | `boolean`                                   | —            | на всю ширину                                           |
 | `dataTestId`        | `string`                                    | —            | атрибут `data-test-id` для тестов                       |
 
@@ -52,6 +53,7 @@ import { Autocomplete, FormAutocomplete } from '@ensi-platform/admin-ui/autocomp
 | `clear`       | `boolean`                       | `false`      | кнопка очистки; в RHF пишет `''`  |
 | `size`        | `sm` \| `md` \| `lg`            | `md`         | размер                            |
 | `disabled`    | `boolean`                       | —            | недоступен                        |
+| `readOnly`    | `boolean`                       | —            | видно и можно скопировать, изменить нельзя |
 | `dataTestId`  | `string`                        | —            | атрибут `data-test-id` для тестов |
 
 Value / onChange / onBlur / валидность — из `Form`.

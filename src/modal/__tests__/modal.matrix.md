@@ -19,6 +19,10 @@
 | `size` / `variant` (no extra behavior) | `it('applies size and variant classes')` |
 | `fullscreen` overrides size geometry | `it('applies fullscreen class')` |
 | axe open | `it('has no axe violations when open')` |
+| `pending` blocks dismiss / Escape / CloseButton | `it('does not close on Escape or outside click while pending')` |
+| explicit `disabled={false}` on CloseButton beats `pending` | `it('keeps CloseButton enabled when pending and disabled is false')` |
+| `useModalClose` calls `onOpenChange(false)` | `it('calls onOpenChange when useModalClose runs inside the dialog')` |
+| `dismissable={false}` with `pending={false}` | `it('keeps dismissable false even when pending is false')` |
 | `disabled` / `invalid` | n/a — not in the Modal API |
 | Uncontrolled `defaultOpen` | n/a — `open` is required |
 | Swipe | n/a — not a sheet |

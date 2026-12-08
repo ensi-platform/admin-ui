@@ -35,6 +35,8 @@ export interface ISelectControlProps {
     onChange?: (value: TComboboxValue | null) => void;
     /** Show a clear button for the selected value. */
     clear?: boolean;
+    /** Visible and copyable, but not editable. Not `disabled`. */
+    readOnly?: boolean;
 }
 
 /** Own / chrome props (not from RAC). */
@@ -50,6 +52,7 @@ export interface ISelectContentProps extends IControlAddonProps {
     options: IComboboxOption[];
     clear?: boolean;
     placeholder?: string;
+    readOnly?: boolean;
 }
 
 export interface ISelectBaseProps extends ISelectThemeProps, IFieldStateProps, ISelectControlProps, ISelectOwnProps {}
@@ -58,6 +61,7 @@ export interface ISelectBaseProps extends ISelectThemeProps, IFieldStateProps, I
 export type TSelectRacOmit =
     | 'children'
     | 'isDisabled'
+    | 'isReadOnly'
     | 'isInvalid'
     | 'selectedKey'
     | 'defaultSelectedKey'

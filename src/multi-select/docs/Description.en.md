@@ -27,6 +27,7 @@ import { MultiSelect, FormMultiSelect } from '@ensi-platform/admin-ui/multi-sele
 | `size`         | `sm` \| `md` \| `lg`                    | `md`    | size                            |
 | `invalid`      | `boolean`                               | `false` | invalid state                   |
 | `disabled`     | `boolean`                               | `false` | disabled                        |
+| `readOnly`     | `boolean`                               | `false` | visible and copyable, not editable |
 | `dataTestId`   | `string`                                | —       | `data-test-id` for tests        |
 
 Trigger shows tags with per-tag remove. No `as` / compound `Item`.
@@ -45,6 +46,7 @@ Trigger shows tags with per-tag remove. No `as` / compound `Item`.
 | `clear`       | `boolean`                       | `false` | clear entire selection   |
 | `size`        | `sm` \| `md` \| `lg`            | `md`    | size                     |
 | `disabled`    | `boolean`                       | —       | disabled                 |
+| `readOnly`    | `boolean`                       | —       | visible and copyable, not editable |
 | `dataTestId`  | `string`                        | —       | `data-test-id` for tests |
 
 Value / onChange / onBlur / validity come from `Form`.

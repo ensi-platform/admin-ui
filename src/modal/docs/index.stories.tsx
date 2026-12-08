@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { type ArgTypes, type Meta, type StoryObj } from '@storybook/react';
 
@@ -21,6 +21,7 @@ const DEFAULT_ARGS: Partial<IModalProps> = {
     fullscreen: false,
     dismissable: true,
     keyboardDismissable: true,
+    pending: false,
 };
 
 const DEFAULT_ARG_TYPES: ArgTypes<Partial<IModalProps>> = {
@@ -29,6 +30,7 @@ const DEFAULT_ARG_TYPES: ArgTypes<Partial<IModalProps>> = {
     fullscreen: { control: { type: 'boolean' } },
     dismissable: { control: { type: 'boolean' } },
     keyboardDismissable: { control: { type: 'boolean' } },
+    pending: { control: { type: 'boolean' } },
 };
 
 const ModalDemo = ({
@@ -94,4 +96,52 @@ export const Sizes: StoryObj<IModalProps> = {
 
 export const Fullscreen: StoryObj<IModalProps> = {
     render: () => <ModalDemo fullscreen />,
+};
+
+const PendingDemo = () => {
+    const [open, setOpen] = useState(false);
+    const [pending, setPending] = useState(false);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(
+        () => () => {
+            if (timerRef.current != null) {
+                clearTimeout(timerRef.current);
+            }
+        },
+        []
+    );
+
+    const save = () => {
+        setPending(true);
+        timerRef.current = setTimeout(() => {
+            setPending(false);
+            setOpen(false);
+        }, 1500);
+    };
+
+    return (
+        <>
+            <Button onClick={() => setOpen(true)}>Open (pending demo)</Button>
+            <Modal open={open} pending={pending} onOpenChange={setOpen}>
+                <Modal.Header>
+                    <Modal.Title>Save simulation</Modal.Title>
+                    <Modal.CloseButton />
+                </Modal.Header>
+                <Modal.Body>Escape and outside click are blocked while saving.</Modal.Body>
+                <Modal.Footer>
+                    <Button disabled={pending} type="button" variant="secondary" onClick={() => setOpen(false)}>
+                        Cancel
+                    </Button>
+                    <Button loading={pending} type="button" onClick={save}>
+                        Save
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+        </>
+    );
+};
+
+export const Pending: StoryObj<IModalProps> = {
+    render: () => <PendingDemo />,
 };

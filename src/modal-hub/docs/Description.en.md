@@ -7,6 +7,7 @@ import { ModalProvider, ModalHub, useModal, useModalAsync } from '@ensi-platform
 ## When to use
 
 - open a dialog from a helper / menu / async chunk without local `useState`
+- page forms and confirmations go through the stack (`useModal` / `useModalAsync`), not local `useState` + conditional render in `Page.tsx`
 
 ## API (short)
 
@@ -33,3 +34,7 @@ Contract for a component in the stack:
 | `open`           | `boolean`                 | whether open                                              |
 | `onOpenChange`   | `(open: boolean) => void` | open state change                                         |
 | `onExitComplete` | `() => void`              | after close animation (required to remove from the stack) |
+
+Close via `onOpenChange(false)` (after success: `onSuccess: close` from `useModalClose()` or the mutation callback). Do not wrap `onOpenChange` as `next => !next && close()` — the hub already sets `open` to `false`.
+
+Save commands and `pending` stay **inside** the dialog. Pass hub props `open` / `onOpenChange` / `onExitComplete` to `Modal` plus `pending` — no dismissable wrappers. Only `Modal` has the `pending` prop; for `Drawer` and `BottomSheet` use `dismissable={!pending}` until aligned.

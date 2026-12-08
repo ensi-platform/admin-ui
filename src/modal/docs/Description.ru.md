@@ -20,6 +20,9 @@ import { Modal } from '@ensi-platform/admin-ui/modal';
 | `variant`             | `primary`                 | `primary`    | визуальный вариант                         |
 | `dismissable`         | `boolean`                 | `true`       | закрытие снаружи                           |
 | `keyboardDismissable` | `boolean`                 | `true`       | закрытие по Escape                         |
+| `pending`             | `boolean`                 | `false`      | идёт команда: закрытие и крестик отключены |
 | `dataTestId`          | `string`                  | —            | атрибут `data-test-id` для тестов          |
+
+Пока `pending`, окно не закрывается снаружи и по Escape; `Modal.CloseButton` disabled. Отмена и успешное сохранение — `useModalClose()` внутри `Modal` (вызывает `onOpenChange(false)`).
 
 Слоты: `Modal.Header` / `Title` / `Body` / `Footer` / `CloseButton`. У `CloseButton` — `size`: `sm` \| `md` \| `lg` (по умолчанию `md`; не связан с `Modal.size`).

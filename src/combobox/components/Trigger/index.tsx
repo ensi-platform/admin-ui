@@ -42,6 +42,7 @@ export interface IComboboxTriggerProps {
     clear: boolean;
     isOpen: boolean;
     isDisabled: boolean;
+    isReadOnly?: boolean;
     isInvalid: boolean;
     /** Select uses focus-visible; combobox uses focus-within on Group. */
     mode: 'select' | 'combobox';
@@ -63,6 +64,7 @@ export const ComboboxTrigger = ({
     clear,
     isOpen,
     isDisabled,
+    isReadOnly = false,
     isInvalid,
     mode,
     isFocusVisible = false,
@@ -99,10 +101,13 @@ export const ComboboxTrigger = ({
         inputRef.current?.focus();
     };
 
+    const showClear = clear && !isDisabled && !isReadOnly;
+
     const primeSelectFocus = (event: PointerEvent<HTMLDivElement>) => {
         if (
             mode !== 'select' ||
             isDisabled ||
+            isReadOnly ||
             isCapturePointerTarget(event.target) ||
             isInteractiveTarget(event.target)
         ) {
@@ -123,7 +128,7 @@ export const ComboboxTrigger = ({
     };
 
     const openFromField = (event: MouseEvent) => {
-        if (isDisabled || isCapturePointerTarget(event.target) || isInteractiveTarget(event.target)) {
+        if (isDisabled || isReadOnly || isCapturePointerTarget(event.target) || isInteractiveTarget(event.target)) {
             return;
         }
 
@@ -152,6 +157,36 @@ export const ComboboxTrigger = ({
 
     const ClearButton = mode === 'select' ? FieldSelectClearButton : FieldComboBoxClearButton;
 
+    const blockReadOnlySelectKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (mode !== 'select' || !isReadOnly) {
+            return;
+        }
+
+        if (event.key === 'Tab' || event.metaKey || event.ctrlKey || event.altKey) {
+            return;
+        }
+
+        const blocksSelection =
+            event.key === 'Enter' ||
+            event.key === ' ' ||
+            event.key === 'ArrowLeft' ||
+            event.key === 'ArrowRight' ||
+            event.key === 'ArrowUp' ||
+            event.key === 'ArrowDown' ||
+            event.key === 'Home' ||
+            event.key === 'End' ||
+            event.key === 'PageUp' ||
+            event.key === 'PageDown' ||
+            event.key.length === 1;
+
+        if (!blocksSelection) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+    };
+
     const keepSelectionOnTab = (event: KeyboardEvent<HTMLDivElement>) => {
         if (!comboState || mode !== 'combobox' || commitHighlightedOnTab || event.key !== 'Tab' || !comboState.isOpen) {
             return;
@@ -174,12 +209,18 @@ export const ComboboxTrigger = ({
         comboState.close();
     };
 
+    const onKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
+        blockReadOnlySelectKeys(event);
+        keepSelectionOnTab(event);
+    };
+
     return (
         <div
             className={styles.triggerWrap}
             data-focus-visible={mode === 'select' && isFocusVisible ? true : undefined}
             data-open={isOpen || undefined}
             data-disabled={isDisabled || undefined}
+            data-readonly={isReadOnly || undefined}
             data-invalid={isInvalid || undefined}
         >
             <Group
@@ -188,9 +229,11 @@ export const ComboboxTrigger = ({
                     comboboxTriggerVariants({ size, variant }),
                     mode === 'combobox' && styles.triggerCombobox
                 )}
+                isDisabled={isDisabled}
+                isReadOnly={isReadOnly}
                 onPointerDown={primeSelectFocus}
                 onClick={openFromField}
-                onKeyDownCapture={keepSelectionOnTab}
+                onKeyDownCapture={onKeyDownCapture}
             >
                 {leftAddon ? (
                     <ControlAddon disabled={isDisabled} onFocusControl={focusControl}>
@@ -203,10 +246,16 @@ export const ComboboxTrigger = ({
                         {({ selectedText, isPlaceholder }) => (isPlaceholder ? null : selectedText)}
                     </SelectValue>
                 ) : (
-                    <Input ref={inputRef} className={styles.input} placeholder={placeholder} disabled={isDisabled} />
+                    <Input
+                        ref={inputRef}
+                        className={styles.input}
+                        placeholder={placeholder}
+                        disabled={isDisabled}
+                        readOnly={isReadOnly}
+                    />
                 )}
                 <span className={styles.actions}>
-                    {clear ? <ClearButton isDisabled={isDisabled} size={size} variant={variant} /> : null}
+                    {showClear ? <ClearButton isDisabled={isDisabled} size={size} variant={variant} /> : null}
                     {rightAddon ? (
                         <ControlAddon disabled={isDisabled} onFocusControl={focusControl}>
                             {rightAddon}

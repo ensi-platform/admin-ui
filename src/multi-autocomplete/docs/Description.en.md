@@ -32,6 +32,7 @@ import { MultiAutocomplete, FormMultiAutocomplete } from '@ensi-platform/admin-u
 | `size`          | `sm` \| `md` \| `lg`                    | `md`    | size                            |
 | `invalid`       | `boolean`                               | `false` | invalid state                   |
 | `disabled`      | `boolean`                               | `false` | disabled                        |
+| `readOnly`      | `boolean`                               | `false` | visible and copyable, not editable |
 | `block`         | `boolean`                               | —       | full width                      |
 | `dataTestId`    | `string`                                | —       | `data-test-id` for tests        |
 
@@ -51,6 +52,7 @@ Filter input clears after a value is added. Tags and input share one wrap flow; 
 | `clear`       | `boolean`                       | `false` | clear entire selection   |
 | `size`        | `sm` \| `md` \| `lg`            | `md`    | size                     |
 | `disabled`    | `boolean`                       | —       | disabled                 |
+| `readOnly`    | `boolean`                       | —       | visible and copyable, not editable |
 | `dataTestId`  | `string`                        | —       | `data-test-id` for tests |
 
 Value / onChange / onBlur / validity come from `Form`.

@@ -132,6 +132,48 @@ describe('Select', () => {
         expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     });
 
+    it('keeps a read-only value focusable and unchanged', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+
+        render(
+            <AdminUiProvider labels={{ clear: 'Очистить' }}>
+                <Select aria-label="Status" options={OPTIONS} value="draft" readOnly clear onChange={onChange} />
+            </AdminUiProvider>
+        );
+
+        const trigger = screen.getByRole('button', { name: /Status/ });
+
+        expect(trigger).not.toBeDisabled();
+        expect(trigger.closest(`.${triggerStyles.triggerWrap}`)).toHaveAttribute('data-readonly', 'true');
+
+        await user.click(trigger);
+        await user.keyboard('{ArrowDown}');
+        await user.keyboard('{ArrowRight}');
+        await user.keyboard('{ArrowLeft}');
+        await user.keyboard('п');
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.queryByRole('button', { name: 'Очистить' })).not.toBeInTheDocument();
+    });
+
+    it('does not block browser shortcuts in read-only state', async () => {
+        const user = userEvent.setup();
+
+        render(<Select aria-label="Status" options={OPTIONS} value="draft" readOnly />);
+
+        const trigger = screen.getByRole('button', { name: /Status/ });
+
+        await user.click(trigger);
+
+        [{ key: 'F5' }, { key: 'r', ctrlKey: true }].forEach(init => {
+            const event = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
+            trigger.dispatchEvent(event);
+            expect(event.defaultPrevented).toBe(false);
+        });
+    });
+
     it('sets data-invalid when invalid', () => {
         const { container } = render(<Select aria-label="Status" options={OPTIONS} invalid />);
 
@@ -599,7 +641,7 @@ describe('Select', () => {
         expect(screen.queryByTestId('prefix-draft')).not.toBeInTheDocument();
     });
 
-    it('has no axe violations in the default, disabled, and invalid states', async () => {
+    it('has no axe violations in the default, disabled, read-only, and invalid states', async () => {
         const { container, unmount } = render(<Select aria-label="Status" options={OPTIONS} />);
         expect(await axe(container)).toHaveNoViolations();
         unmount();
@@ -607,6 +649,10 @@ describe('Select', () => {
         const disabled = render(<Select aria-label="Status" options={OPTIONS} disabled />);
         expect(await axe(disabled.container)).toHaveNoViolations();
         disabled.unmount();
+
+        const readOnly = render(<Select aria-label="Status" options={OPTIONS} value="draft" readOnly />);
+        expect(await axe(readOnly.container)).toHaveNoViolations();
+        readOnly.unmount();
 
         const invalid = render(<Select aria-label="Status" options={OPTIONS} invalid />);
         expect(await axe(invalid.container)).toHaveNoViolations();

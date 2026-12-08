@@ -256,6 +256,37 @@ describe('Autocomplete', () => {
         expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     });
 
+    it('keeps a read-only value focusable and unchanged', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+
+        render(
+            <AdminUiProvider labels={{ clear: 'Очистить' }}>
+                <Autocomplete
+                    aria-label="City"
+                    options={OPTIONS}
+                    value="msk"
+                    inputValue="Москва"
+                    readOnly
+                    clear
+                    onChange={onChange}
+                />
+            </AdminUiProvider>
+        );
+
+        const input = screen.getByRole('combobox', { name: /City/ });
+
+        expect(input).toHaveAttribute('readonly');
+        expect(input.closest(`.${triggerStyles.triggerWrap}`)).toHaveAttribute('data-readonly', 'true');
+
+        await user.click(input);
+        await user.keyboard('{ArrowDown}');
+
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.queryByRole('button', { name: 'Очистить' })).not.toBeInTheDocument();
+    });
+
     it('wires Field control props', () => {
         render(
             <Field>
@@ -451,7 +482,7 @@ describe('Autocomplete', () => {
         expect(screen.queryByTestId('prefix-msk')).not.toBeInTheDocument();
     });
 
-    it('has no axe violations in the default, disabled, and invalid states', async () => {
+    it('has no axe violations in the default, disabled, read-only, and invalid states', async () => {
         const { container, unmount } = render(<Autocomplete aria-label="City" options={OPTIONS} />);
         expect(await axe(container)).toHaveNoViolations();
         unmount();
@@ -459,6 +490,12 @@ describe('Autocomplete', () => {
         const disabled = render(<Autocomplete aria-label="City" options={OPTIONS} disabled />);
         expect(await axe(disabled.container)).toHaveNoViolations();
         disabled.unmount();
+
+        const readOnly = render(
+            <Autocomplete aria-label="City" options={OPTIONS} value="msk" inputValue="Москва" readOnly />
+        );
+        expect(await axe(readOnly.container)).toHaveNoViolations();
+        readOnly.unmount();
 
         const invalid = render(<Autocomplete aria-label="City" options={OPTIONS} invalid />);
         expect(await axe(invalid.container)).toHaveNoViolations();

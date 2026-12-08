@@ -18,6 +18,7 @@
 | `ref` | `it('assigns object ref')` |
 | axe default / disabled / invalid | `it('has no axe violations in the default, disabled, and invalid states')` |
 | Tag overflow `+N` | n/a — needs browser |
+| `readOnly` focusable, no list/clear | `it('keeps a read-only value focusable and unchanged')` |
 | Form submit, nullish, hint | `form-multi-autocomplete.test.tsx` |
 | Popover geometry | n/a — needs browser |
 | Option `prefix` in the tag and the measure row | `it('shows the option prefix in the tag and the measure row')` |
