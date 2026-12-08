@@ -110,6 +110,8 @@
     box-sizing: border-box;
     width: var(--aui-time-field-icon-hit-md);
     height: var(--aui-time-field-icon-hit-md);
+    margin: 0;
+    padding: 0;
     border: none;
     background: transparent;
     color: var(--aui-time-field-fg-muted);
@@ -160,6 +162,7 @@
 
 .icon {
     display: block;
+    flex-shrink: 0;
     width: var(--aui-time-field-icon-size-md);
     height: var(--aui-time-field-icon-size-md);
 }
