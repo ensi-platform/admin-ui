@@ -1,3 +1,8 @@
+## 0.17.2 - 2026-12-08
+
+### Bug Fixes
+- fix readonly state + modal hub
+
 ## 0.17.1 - 2026-12-07
 
 ### Bug Fixes
