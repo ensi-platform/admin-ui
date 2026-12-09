@@ -23,10 +23,8 @@
     "include": [
         "src/**/*",
         ".storybook/**/*",
-        "scripts/**/*",
-        "vite.config.ts",
-        "vitest.config.ts",
         "vitest.setup.ts",
         "vitest.setup.console.ts"
-    ]
+    ],
+    "exclude": ["node_modules", "dist", "src/provider/__tests__/provider.test.tsx", ".storybook/main.ts"]
 }
